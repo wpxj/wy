@@ -366,13 +366,11 @@ class _HomeContentState extends State<_HomeContent> {
         onTap: () => Get.to(() => const WeatherPage()),
         borderRadius: BorderRadius.circular(AppColors.radiusLg),
       child: LiquidGlassContainer(
-        blur: 8,
-        opacity: 0.15,
-        borderRadius: BorderRadius.circular(AppColors.radiusLg),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+  blur: 8,
+  opacity: 0.15,
+  borderRadius: BorderRadius.circular(AppColors.radiusLg),
+  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  child: Row(
             children: [
               const Icon(Icons.calendar_today, color: Colors.white, size: 20),
               const SizedBox(width: 10),
@@ -424,7 +422,7 @@ class _HomeContentState extends State<_HomeContent> {
               const Icon(Icons.chevron_right, color: Colors.white70, size: 20),
             ],
           ),
-        ),
+        
       ),
     ));
   }

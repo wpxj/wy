@@ -241,7 +241,7 @@ class _ChatPageState extends State<ChatPage> {
             IconButton(icon: const Icon(Icons.search), onPressed: () => _showSearchDialog()),
           ]),
           Expanded(child: contacts.isEmpty ? _buildEmptyState('暂无聊天记录\n点击搜索添加好友开始聊天', Icons.chat_bubble_outline)
-              : ListView.separated(itemCount: contacts.length, separatorBuilder: (_, __) => const Divider(height: 1),
+              : ListView.separated(itemCount: contacts.length, separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _buildChatListItem(contacts[index] as Contact))),
         ],
       ),
@@ -330,9 +330,9 @@ class _ChatPageState extends State<ChatPage> {
           const PopupMenuItem(value: 'delete', child: Text('删除好友')),
         ],
         onSelected: (value) {
-          if (value == 'chat') setState(() => _selectedContact = contact);
-          else if (value == 'move') _showMoveFriendDialog(contact);
-          else if (value == 'delete') _confirmDeleteFriend(contact);
+          if (value == 'chat') { setState(() => _selectedContact = contact); }
+          else if (value == 'move') { _showMoveFriendDialog(contact); }
+          else if (value == 'delete') { _confirmDeleteFriend(contact); }
         },
       ),
       onTap: () => setState(() => _selectedContact = contact),
@@ -358,7 +358,7 @@ class _ChatPageState extends State<ChatPage> {
             IconButton(icon: const Icon(Icons.add), onPressed: () => _showCreateGroupDialog()),
           ]),
           Expanded(child: groups.isEmpty ? _buildEmptyState('暂无群聊\n点击上方创建群聊', Icons.group_outlined)
-              : ListView.separated(itemCount: groups.length, separatorBuilder: (_, __) => const Divider(height: 1),
+              : ListView.separated(itemCount: groups.length, separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) => _buildGroupItem(groups[index]))),
         ],
       ),
@@ -387,9 +387,9 @@ class _ChatPageState extends State<ChatPage> {
               const PopupMenuItem(value: 'delete', child: Text('删除群聊')),
             ],
             onSelected: (value) {
-              if (value == 'invite') _showInviteMembersDialog(group);
-              else if (value == 'members') _showGroupMembersDialog(group);
-              else if (value == 'delete') _confirmDeleteGroup(group);
+              if (value == 'invite') { _showInviteMembersDialog(group); }
+              else if (value == 'members') { _showGroupMembersDialog(group); }
+              else if (value == 'delete') { _confirmDeleteGroup(group); }
             },
           ),
         ],
@@ -524,7 +524,7 @@ class _ChatPageState extends State<ChatPage> {
               TextField(controller: nameController, decoration: const InputDecoration(labelText: '好友昵称', hintText: '输入好友昵称')),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: selectedGroupId,
+                initialValue: selectedGroupId,
                 decoration: const InputDecoration(labelText: '选择分组'),
                 items: _chatService.getAllGroups().map((g) => DropdownMenuItem(value: g.id, child: Text(g.name))).toList(),
                 onChanged: (value) => setDialogState(() => selectedGroupId = value),
@@ -605,8 +605,8 @@ class _ChatPageState extends State<ChatPage> {
                       value: selectedMembers.contains(f.id),
                       onChanged: (checked) {
                         setDialogState(() {
-                          if (checked == true) selectedMembers.add(f.id);
-                          else selectedMembers.remove(f.id);
+                          if (checked == true) { selectedMembers.add(f.id); }
+                          else { selectedMembers.remove(f.id); }
                         });
                       },
                     )).toList(),
@@ -653,8 +653,8 @@ class _ChatPageState extends State<ChatPage> {
                     value: selectedMembers.contains(f.id),
                     onChanged: (checked) {
                       setDialogState(() {
-                        if (checked == true) selectedMembers.add(f.id);
-                        else selectedMembers.remove(f.id);
+                        if (checked == true) { selectedMembers.add(f.id); }
+                        else { selectedMembers.remove(f.id); }
                       });
                     },
                   )).toList(),
@@ -1013,7 +1013,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
         });
       }
     } catch (e) {
-      print('加载远程消息失败: $e，使用本地缓存');
+      debugPrint('加载远程消息失败: $e，使用本地缓存');
       // 网络错误，使用本地缓存
       setState(() {
         _messages = _chatService.getMessages(widget.contact.id);
@@ -1077,7 +1077,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
           _scrollToBottom();
         } catch (e) {
           // 网络不可用时回退到本地存储
-          print('远程发送图片失败: $e，使用本地存储');
+          debugPrint('远程发送图片失败: $e，使用本地存储');
           _chatService.sendMessage(widget.contact.id, '[图片]', type: MessageType.image, imageUrl: image.path);
           setState(() {
             _messages = _chatService.getMessages(widget.contact.id);
@@ -1164,7 +1164,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, 2))],
               ),
               child: msg.type == MessageType.image && msg.imageUrl != null
-                  ? Image.network(msg.imageUrl!, errorBuilder: (_, __, ___) => const Icon(Icons.image))
+                  ? Image.network(msg.imageUrl!, errorBuilder: (_, _, _) => const Icon(Icons.image))
                   : Text(msg.content, style: TextStyle(color: isMe ? Colors.white : Colors.black87)),
             ),
           ),
@@ -1192,7 +1192,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, 2))],
               ),
               child: msg.messageType == 'image' && msg.imageUrl != null
-                  ? Image.network(msg.imageUrl!, errorBuilder: (_, __, ___) => const Icon(Icons.image))
+                  ? Image.network(msg.imageUrl!, errorBuilder: (_, _, _) => const Icon(Icons.image))
                   : Text(msg.content, style: TextStyle(color: isMe ? Colors.white : Colors.black87)),
             ),
           ),
@@ -1255,7 +1255,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
                 _scrollToBottom();
               } catch (e) {
                 // 网络不可用时回退到本地存储
-                print('远程发送失败: $e，使用本地存储');
+                debugPrint('远程发送失败: $e，使用本地存储');
                 _chatService.sendMessage(widget.contact.id, text);
                 setState(() {
                   _messages = _chatService.getMessages(widget.contact.id);

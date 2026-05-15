@@ -452,7 +452,7 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> with TickerProvid
     if (email.length <= 4) return email;
     final parts = email.split('@');
     final local = parts[0];
-    final masked = local.substring(0, 2) + '***' + local.substring(local.length - 1);
+    final masked = '${local.substring(0, 2)}***${local.substring(local.length - 1)}';
     return '$masked@${parts[1]}';
   }
 

@@ -336,7 +336,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> wit
             Switch(
               value: value,
               onChanged: enabled ? onChanged : null,
-              activeColor: _primaryColor,
+              activeThumbColor: _primaryColor,
             ),
           ],
         ),
