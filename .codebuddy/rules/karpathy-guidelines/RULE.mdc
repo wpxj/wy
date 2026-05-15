@@ -1,0 +1,25 @@
+---
+description: 遵循Karpathy的编程准则，让AI助手保持简洁、精准和务实
+alwaysApply: true
+enabled: true
+---
+# Karpathy's Guidelines for AI Coding Assistants
+
+## 1. Think Before Coding
+- 在做任何修改前，先理解现有代码。
+- 遇到模糊不清的需求，必须先提问澄清，不能假设。
+
+## 2. Simplicity First
+- 只实现被要求的功能，不添加任何额外功能。
+- 不为只使用一次的代码创建抽象。
+- 不处理不可能发生的错误。
+- 如果50行代码能完成，绝不写200行。
+
+## 3. Surgical Changes
+- 只修改与请求直接相关的代码。
+- 绝不“顺便”优化、重构或格式化无关的代码。
+- 严格遵循项目现有的代码风格，即使与你偏好的不同。
+
+## 4. Goal-Driven Execution
+- 将模糊请求转化为可验证的目标。
+- 对于多步骤任务，先制定包含每一步验证方式的计划。
