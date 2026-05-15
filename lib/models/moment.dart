@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 /// 朋友圈动态模型
 class Moment {
   final String id;

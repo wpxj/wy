@@ -14,8 +14,8 @@ class OpenMeteoService {
   
   /// 地理编码 API 地址（正向搜索）
   static const String _geocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1/search';
-  /// 反向地理编码 API 地址
-  static const String _reverseGeocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1/reverse';
+  /// Nominatim 反向地理编码 API 地址
+  static const String _nominatimBaseUrl = 'https://nominatim.openstreetmap.org/reverse';
 
   /// 获取当前天气
   ///
@@ -221,26 +221,25 @@ class OpenMeteoService {
   ///
   /// 返回城市名称（如果可用），否则返回空字符串
   Future<String> getCityNameFromCoordinates(double latitude, double longitude) async {
-    final uri = Uri.parse(_reverseGeocodingBaseUrl).replace(
+    final uri = Uri.parse(_nominatimBaseUrl).replace(
       queryParameters: {
-        'latitude': latitude.toString(),
-        'longitude': longitude.toString(),
-        'count': '1',
-        'language': 'zh',
+        'lat': latitude.toString(),
+        'lon': longitude.toString(),
+        'format': 'json',
+        'accept-language': 'zh',
       },
     );
 
     try {
-      final response = await http.get(uri);
+      final response = await http.get(uri, headers: {
+        'User-Agent': 'HuangjingHealthApp/1.0',
+      });
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-
-        if (data['results'] != null && (data['results'] as List).isNotEmpty) {
-          final result = (data['results'] as List)[0];
-          return '${result['name'] ?? ''}, ${result['country'] ?? ''}';
-        }
-        return '';
+        final address = data['address'] ?? {};
+        final city = address['city'] ?? address['town'] ?? address['village'] ?? address['county'] ?? '';
+        return city.isNotEmpty ? city : (address['state'] ?? '');
       }
       throw Exception('反向地理编码失败: ${response.statusCode}');
     } catch (e) {

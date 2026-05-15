@@ -483,7 +483,7 @@ class ChatRemoteService {
 
     final controller = StreamController<List<ChatMessage>>();
     
-    final subscription = _client
+    final _ = _client
         .channel('chat_messages')
         .onPostgresChanges(
           event: PostgresChangeEvent.insert,
@@ -491,22 +491,20 @@ class ChatRemoteService {
           table: 'chat_messages',
           callback: (payload) {
             final record = payload.newRecord;
-            if (record != null) {
-              final message = ChatMessage.fromMap(record);
-              // 过滤当前用户的消息
-              if (message.senderId == userId || 
-                  message.receiverId == userId || 
-                  (message.groupId != null)) {
-                // 对于群聊消息，需要检查用户是否在群组中
-                if (message.groupId != null) {
-                  _isUserInGroup(userId, message.groupId!).then((isInGroup) {
-                    if (isInGroup) {
-                      controller.add([message]);
-                    }
-                  });
-                } else {
-                  controller.add([message]);
-                }
+            final message = ChatMessage.fromMap(record);
+            // 过滤当前用户的消息
+            if (message.senderId == userId || 
+                message.receiverId == userId || 
+                (message.groupId != null)) {
+              // 对于群聊消息，需要检查用户是否在群组中
+              if (message.groupId != null) {
+                _isUserInGroup(userId, message.groupId!).then((isInGroup) {
+                  if (isInGroup) {
+                    controller.add([message]);
+                  }
+                });
+              } else {
+                controller.add([message]);
               }
             }
           },

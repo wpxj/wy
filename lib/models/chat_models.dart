@@ -1,5 +1,3 @@
-/// 聊天数据模型
-
 /// 联系人模型
 class Contact {
   final String id;

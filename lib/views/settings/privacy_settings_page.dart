@@ -367,7 +367,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with TickerPr
             Switch(
               value: value,
               onChanged: onChanged,
-              activeColor: _primaryColor,
+              activeThumbColor: _primaryColor,
             ),
           ],
         ),
@@ -499,7 +499,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with TickerPr
             Switch(
               value: _biometricLogin,
               onChanged: _handleBiometricToggle,
-              activeColor: _primaryColor,
+              activeThumbColor: _primaryColor,
             ),
           ],
         ),

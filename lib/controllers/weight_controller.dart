@@ -64,7 +64,7 @@ class WeightController extends GetxController {
     try {
       final userController = Get.find<UserController>();
       final height = userController.height;
-      if (height != null && height > 0) {
+      if (height > 0) {
         _currentHeight.value = height;
       }
     } catch (e) {

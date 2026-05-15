@@ -376,7 +376,7 @@ class ChatService {
   /// 生成群聊模拟消息
   List<Message> _generateGroupMockMessages(String groupId) {
     try {
-      final group = _groups.firstWhere((g) => g.id == groupId);
+      _groups.firstWhere((g) => g.id == groupId);
       return [
         Message(
           id: 'gmsg_1',

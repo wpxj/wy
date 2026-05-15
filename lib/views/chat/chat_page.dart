@@ -54,7 +54,7 @@ class _ChatPageState extends State<ChatPage> {
         _remoteContacts = conversations;
       });
     } catch (e) {
-      print('加载远程会话失败: $e');
+      debugPrint('加载远程会话失败: $e');
       // 失败时使用本地缓存
     }
   }
@@ -66,7 +66,7 @@ class _ChatPageState extends State<ChatPage> {
         _handleNewMessages(messages);
       }
     }, onError: (error) {
-      print('消息订阅错误: $error');
+      debugPrint('消息订阅错误: $error');
     });
   }
 
@@ -87,7 +87,7 @@ class _ChatPageState extends State<ChatPage> {
   /// 更新会话列表
   void _updateConversationWithNewMessage(remote.ChatMessage message) {
     final contactId = message.receiverId ?? message.senderId;
-    final groupId = message.groupId;
+    
     
     // 这里需要根据实际情况更新本地缓存
     // 暂时只更新远程联系人列表
@@ -123,7 +123,7 @@ class _ChatPageState extends State<ChatPage> {
         _chatRemoteService.markAsRead(contactId: contactId);
       }
     } catch (e) {
-      print('标记消息为已读失败: $e');
+      debugPrint('标记消息为已读失败: $e');
     }
   }
 
@@ -1030,7 +1030,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
       try {
         widget.chatRemoteService!.markAsRead(contactId: widget.contact.id);
       } catch (e) {
-        print('标记消息为已读失败: $e');
+        debugPrint('标记消息为已读失败: $e');
       }
     }
   }
