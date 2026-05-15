@@ -20,6 +20,7 @@ class WeatherController extends GetxController {
   // 位置信息
   final RxDouble latitude = 0.0.obs;
   final RxDouble longitude = 0.0.obs;
+  final RxString cityName = ''.obs;
 
   // 加载状态
   final RxBool isLoading = false.obs;
@@ -119,6 +120,16 @@ class WeatherController extends GetxController {
       windDirection.value = (weatherData['winddirection'] ?? 0).toInt();
       isDay.value = (weatherData['is_day'] ?? 1) == 1;
 
+      // 获取城市名
+      try {
+        final city = await _weatherService.getCityNameFromCoordinates(latitude.value, longitude.value);
+        cityName.value = city.isNotEmpty ? city : '未知位置';
+        debugPrint('[WeatherController] 城市名获取成功: $city');
+      } catch (e) {
+        debugPrint('[WeatherController] 获取城市名失败: $e');
+        cityName.value = '未知位置';
+      }
+
       debugPrint('[WeatherController] 天气获取成功: ${temperature.value}°C, ${weatherText.value}');
     } catch (e) {
       debugPrint('[WeatherController] API 请求失败: $e');
@@ -148,6 +159,16 @@ class WeatherController extends GetxController {
       windSpeed.value = (weatherData['windspeed'] ?? 0).toDouble();
       windDirection.value = (weatherData['winddirection'] ?? 0).toInt();
       isDay.value = (weatherData['is_day'] ?? 1) == 1;
+
+      // 获取城市名
+      try {
+        final city = await _weatherService.getCityNameFromCoordinates(lat, lon);
+        cityName.value = city.isNotEmpty ? city : '未知位置';
+        debugPrint('[WeatherController] 城市名获取成功: $city');
+      } catch (e) {
+        debugPrint('[WeatherController] 获取城市名失败: $e');
+        cityName.value = '未知位置';
+      }
 
       debugPrint('[WeatherController] 天气更新成功: ${temperature.value}°C, ${weatherText.value}');
     } catch (e) {

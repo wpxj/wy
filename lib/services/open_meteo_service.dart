@@ -12,8 +12,10 @@ class OpenMeteoService {
   /// API 基础地址
   static const String _baseUrl = 'https://api.open-meteo.com/v1/forecast';
   
-  /// 地理编码 API 地址
+  /// 地理编码 API 地址（正向搜索）
   static const String _geocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1/search';
+  /// 反向地理编码 API 地址
+  static const String _reverseGeocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1/reverse';
 
   /// 获取当前天气
   ///
@@ -153,7 +155,7 @@ class OpenMeteoService {
         return '🌨️';   // 阵雪
       case 95:
         return '⛈️';   // 雷暴
-case 96:
+      case 96:
       case 99:
         return '⛈️';   // 雷暴伴冰雹
       default:
@@ -211,6 +213,40 @@ case 96:
       throw OpenMeteoException('解析城市数据失败: $e');
     }
   }
+
+  /// 根据经纬度获取城市名
+  ///
+  /// [latitude] 纬度
+  /// [longitude] 经度
+  ///
+  /// 返回城市名称（如果可用），否则返回空字符串
+  Future<String> getCityNameFromCoordinates(double latitude, double longitude) async {
+    final uri = Uri.parse(_reverseGeocodingBaseUrl).replace(
+      queryParameters: {
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'count': '1',
+        'language': 'zh',
+      },
+    );
+
+    try {
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+
+        if (data['results'] != null && (data['results'] as List).isNotEmpty) {
+          final result = (data['results'] as List)[0];
+          return '${result['name'] ?? ''}, ${result['country'] ?? ''}';
+        }
+        return '';
+      }
+      throw Exception('反向地理编码失败: ${response.statusCode}');
+    } catch (e) {
+      throw Exception('获取城市名失败: $e');
+    }
+  }
 }
 
 /// Open-Meteo 服务异常
@@ -226,7 +262,5 @@ class OpenMeteoException implements Exception {
       return 'OpenMeteoException: $message (状态码: $statusCode)';
     }
     return 'OpenMeteoException: $message';
-}
-
-  
+  }
 }

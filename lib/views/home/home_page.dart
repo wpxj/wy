@@ -381,6 +381,18 @@ class _HomeContentState extends State<_HomeContent> {
               if (weatherController != null && weatherController.temperature.value != 0) {
                 return Row(
                   children: [
+                    // 城市名
+                    Container(
+                      constraints: const BoxConstraints(maxWidth: 80),
+                      child: Text(
+                        weatherController.cityName.value.isNotEmpty
+                            ? weatherController.cityName.value
+                            : '--',
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     _buildWeatherIcon(weatherController.weatherText.value)
                         .animate(onPlay: (c) => c.repeat(reverse: true))
                         .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
@@ -392,6 +404,12 @@ class _HomeContentState extends State<_HomeContent> {
               }
               return Row(
                 children: [
+                  // 城市名（默认）
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 80),
+                    child: const Text('--', style: TextStyle(color: Colors.white, fontSize: 12)),
+                  ),
+                  const SizedBox(width: 8),
                   Icon(Icons.wb_sunny, color: Colors.yellow, size: 20)
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
