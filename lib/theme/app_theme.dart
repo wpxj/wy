@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// 黄精健康 - 应用主题配置
 /// 遵循 huangjing-rules 规范，使用 M3E Design 主题引擎
@@ -21,6 +22,93 @@ class AppTheme {
   static const Color _darkSurface = Color(0xFF1A3D2E);
   static const Color _darkSurfaceContainer = Color(0xFF142A1F);
 
+  // ==================== 字体配置 ====================
+  
+  /// 构建 Noto Sans SC 文本主题
+  static TextTheme _buildTextTheme(ColorScheme colorScheme) {
+    return TextTheme(
+      displayLarge: GoogleFonts.notoSansSc(
+        fontSize: 32,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
+        color: colorScheme.onSurface,
+      ),
+      displayMedium: GoogleFonts.notoSansSc(
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.25,
+        color: colorScheme.onSurface,
+      ),
+      displaySmall: GoogleFonts.notoSansSc(
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      headlineLarge: GoogleFonts.notoSansSc(
+        fontSize: 32,
+        fontWeight: FontWeight.w400,
+        color: colorScheme.onSurface,
+      ),
+      headlineMedium: GoogleFonts.notoSansSc(
+        fontSize: 28,
+        fontWeight: FontWeight.w400,
+        color: colorScheme.onSurface,
+      ),
+      headlineSmall: GoogleFonts.notoSansSc(
+        fontSize: 24,
+        fontWeight: FontWeight.w400,
+        color: colorScheme.onSurface,
+      ),
+      titleLarge: GoogleFonts.notoSansSc(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      titleMedium: GoogleFonts.notoSansSc(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      titleSmall: GoogleFonts.notoSansSc(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      bodyLarge: GoogleFonts.notoSansSc(
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: colorScheme.onSurface,
+      ),
+      bodyMedium: GoogleFonts.notoSansSc(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: colorScheme.onSurface,
+      ),
+      bodySmall: GoogleFonts.notoSansSc(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: colorScheme.onSurfaceVariant,
+      ),
+      labelLarge: GoogleFonts.notoSansSc(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      labelMedium: GoogleFonts.notoSansSc(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+      labelSmall: GoogleFonts.notoSansSc(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: colorScheme.onSurface,
+      ),
+    );
+  }
+
   // ==================== 亮色主题 ====================
   
   static ThemeData get lightExpressiveTheme {
@@ -32,6 +120,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      textTheme: _buildTextTheme(colorScheme),
       // 大圆角配置 - 卡片、按钮、输入框
       cardTheme: CardThemeData(
         elevation: 0,
@@ -44,33 +133,25 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -165,6 +246,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      textTheme: _buildTextTheme(colorScheme),
       scaffoldBackgroundColor: _darkBackground,
       // 大圆角配置
       cardTheme: CardThemeData(
@@ -178,33 +260,25 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_largeRadius),
-          ),
+          shape: const StadiumBorder(),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

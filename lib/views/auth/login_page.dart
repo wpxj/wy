@@ -34,7 +34,12 @@ class _LoginPageState extends State<LoginPage> {
 @override
   void initState() {
     super.initState();
-    _checkBiometricLogin();
+    try {
+      _checkBiometricLogin();
+    } catch (e, stack) {
+      debugPrint('[LoginPage] 初始化异常: $e');
+      debugPrint('[LoginPage] 堆栈: $stack');
+    }
   }
 
   Future<void> _checkBiometricLogin() async {
@@ -212,51 +217,64 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 60),
-                // Logo & 标题
-                _buildHeader(),
-                const SizedBox(height: 60),
-                // 邮箱输入框
-                _buildEmailField(),
-                const SizedBox(height: 20),
-                // 密码输入框
-                _buildPasswordField(),
-                // 注册模式：确认密码和邀请码
-                if (_isRegisterMode) ...[
+    try {
+      return Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 60),
+                  // Logo & 标题
+                  _buildHeader(),
+                  const SizedBox(height: 60),
+                  // 邮箱输入框
+                  _buildEmailField(),
                   const SizedBox(height: 20),
-                  _buildConfirmPasswordField(),
-                  const SizedBox(height: 20),
-                  _buildInviteCodeField(),
+                  // 密码输入框
+                  _buildPasswordField(),
+                  // 注册模式：确认密码和邀请码
+                  if (_isRegisterMode) ...[
+                    const SizedBox(height: 20),
+                    _buildConfirmPasswordField(),
+                    const SizedBox(height: 20),
+                    _buildInviteCodeField(),
+                  ],
+                  if (!_isRegisterMode) ...[
+                    const SizedBox(height: 12),
+                    _buildForgotPassword(),
+                  ],
+                  const SizedBox(height: 32),
+                  // 提交按钮
+                  _buildSubmitButton(),
+                  // 生物识别登录按钮
+                  _buildBiometricButton(),
+                  const SizedBox(height: 24),
+                  // 切换登录/注册
+                  _buildToggleLink(),
                 ],
-                if (!_isRegisterMode) ...[
-                  const SizedBox(height: 12),
-                  _buildForgotPassword(),
-                ],
-                const SizedBox(height: 32),
-                // 提交按钮
-                _buildSubmitButton(),
-                // 生物识别登录按钮
-                _buildBiometricButton(),
-                const SizedBox(height: 24),
-                // 切换登录/注册
-                _buildToggleLink(),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    } catch (e, stack) {
+      debugPrint('[LoginPage] 构建异常: $e');
+      debugPrint('[LoginPage] 堆栈: $stack');
+      // 返回一个简单的错误占位符，避免白屏
+      return Scaffold(
+        body: Center(
+          child: Text(
+            '页面加载异常',
+            style: TextStyle(color: Colors.red),
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildHeader() {

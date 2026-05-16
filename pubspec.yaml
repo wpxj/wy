@@ -66,6 +66,7 @@ dependencies:
   m3e_design: ^0.2.1
   flutter_animate: ^4.5.0
   liquid_glass_ui: ^0.4.0
+  google_fonts: ^6.1.0
 
 dev_dependencies:
   flutter_test:

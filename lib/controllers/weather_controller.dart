@@ -32,6 +32,9 @@ class WeatherController extends GetxController {
   // 定位状态
   final RxBool hasLocation = false.obs;
 
+  // 防抖时间戳
+  DateTime? _lastFetchTime;
+
   /// 获取当前天气数据
   CurrentWeatherData? get currentWeather =>
       temperature.value != 0.0 || weatherCode.value != 0
@@ -74,8 +77,29 @@ class WeatherController extends GetxController {
     }
   }
 
+  /// 异步获取城市名（静默失败）
+  Future<void> _fetchCityName(double lat, double lon) async {
+    try {
+      final city = await _weatherService.getCityNameFromCoordinates(lat, lon);
+      cityName.value = city.isNotEmpty ? city : '未知位置';
+      debugPrint('[WeatherController] 城市名获取成功: $city');
+    } catch (e) {
+      debugPrint('[WeatherController] 获取城市名失败: $e');
+      // 静默失败，cityName 保持 '--'
+      cityName.value = '--';
+    }
+  }
+
   /// 获取天气数据
   Future<void> fetchWeather() async {
+    // 防抖检查：如果上次请求在3秒内，跳过
+    final now = DateTime.now();
+    if (_lastFetchTime != null && now.difference(_lastFetchTime!).inSeconds < 3) {
+      debugPrint('[WeatherController] 防抖跳过，上次请求时间: $_lastFetchTime');
+      return;
+    }
+    _lastFetchTime = now;
+
     // 清除错误信息和定位状态
     errorMessage.value = '';
     hasLocation.value = false;
@@ -120,15 +144,8 @@ class WeatherController extends GetxController {
       windDirection.value = (weatherData['winddirection'] ?? 0).toInt();
       isDay.value = (weatherData['is_day'] ?? 1) == 1;
 
-      // 获取城市名
-      try {
-        final city = await _weatherService.getCityNameFromCoordinates(latitude.value, longitude.value);
-        cityName.value = city.isNotEmpty ? city : '未知位置';
-        debugPrint('[WeatherController] 城市名获取成功: $city');
-      } catch (e) {
-        debugPrint('[WeatherController] 获取城市名失败: $e');
-        cityName.value = '未知位置';
-      }
+      // 异步获取城市名（不阻塞主流程）
+      _fetchCityName(latitude.value, longitude.value);
 
       debugPrint('[WeatherController] 天气获取成功: ${temperature.value}°C, ${weatherText.value}');
     } catch (e) {
@@ -160,15 +177,8 @@ class WeatherController extends GetxController {
       windDirection.value = (weatherData['winddirection'] ?? 0).toInt();
       isDay.value = (weatherData['is_day'] ?? 1) == 1;
 
-      // 获取城市名
-      try {
-        final city = await _weatherService.getCityNameFromCoordinates(lat, lon);
-        cityName.value = city.isNotEmpty ? city : '未知位置';
-        debugPrint('[WeatherController] 城市名获取成功: $city');
-      } catch (e) {
-        debugPrint('[WeatherController] 获取城市名失败: $e');
-        cityName.value = '未知位置';
-      }
+      // 异步获取城市名（不阻塞主流程）
+      _fetchCityName(lat, lon);
 
       debugPrint('[WeatherController] 天气更新成功: ${temperature.value}°C, ${weatherText.value}');
     } catch (e) {

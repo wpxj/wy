@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../models/moment.dart';
 import '../services/moment_service.dart';
+import 'package:flutter/foundation.dart';
 
 /// 朋友圈控制器 - 管理动态列表的响应式状态
 class MomentController extends GetxController {
@@ -18,6 +19,7 @@ class MomentController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // TODO: 考虑延迟加载，待用户登录后再调用
     loadMoments();
   }
 
@@ -33,7 +35,7 @@ class MomentController extends GetxController {
         _likeStatus[moment.id] = await _momentService.hasLiked(moment.id);
       }
     } catch (e) {
-      Get.snackbar('错误', '加载动态失败');
+      debugPrint('[MomentController] 加载动态失败: $e');
     } finally {
       isLoading.value = false;
     }
