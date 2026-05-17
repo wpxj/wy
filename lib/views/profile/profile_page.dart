@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/user_controller.dart';
+import '../../controllers/health_controller.dart';
 import '../../services/health_data_service.dart';
 import '../../models/health_data.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -77,7 +79,23 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
 
   Future<void> _saveGoals(HealthGoals newGoals) async {
     await _healthService.saveGoals(newGoals);
+    // 直接更新首页的 Rx 变量以确保即时反馈
+    HealthController.to.stepsGoalRx.value = newGoals.stepsGoal;
+    HealthController.to.waterGoalRx.value = newGoals.waterGoal;
+    HealthController.to.sleepGoalRx.value = newGoals.sleepGoal;
+    HealthController.to.caloriesGoalRx.value = newGoals.caloriesGoal;
+    // 弹出保存成功提示
+    Get.snackbar(
+      '保存成功',
+      '健康目标已更新',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 1),
+    );
+    // 关闭目标设置弹窗
     if (mounted) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
       setState(() {
         _goals = newGoals;
       });
@@ -98,7 +116,7 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(child: LoadingIndicator()),
       );
     }
 
@@ -549,15 +567,37 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
     }
 
     int dialogValue = currentValue;
-    double min = type == 'sleep' ? 30 : 100;
-    double max = type == 'sleep' ? 120 : 30000;
+
+    double min;
+    double max;
+    switch (type) {
+      case 'steps':
+        min = 1000;
+        max = 100000;
+        break;
+      case 'water':
+        min = 1;
+        max = 15;
+        break;
+      case 'sleep':
+        min = 30;
+        max = 100;
+        break;
+      case 'calories':
+        min = 100;
+        max = 30000;
+        break;
+      default:
+        min = 100;
+        max = 30000;
+    }
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           dialogValue = dialogValue.clamp(min.toInt(), max.toInt());
-          int step = type == 'sleep' ? 5 : 100;
+          int step = type == 'steps' ? 1000 : (type == 'sleep' ? 5 : 1);
 
           return AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -567,7 +607,6 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
                       onPressed: dialogValue > min
@@ -576,13 +615,17 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
                       icon: Icon(Icons.remove_circle, color: dialogValue > min ? _primaryColor : Colors.grey),
                     ),
                     const SizedBox(width: 20),
-                    Text(
-                      type == 'sleep'
-                          ? (dialogValue / 10).toStringAsFixed(1)
-                          : '$dialogValue',
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                    Expanded(
+                      child: Text(
+                        type == 'sleep'
+                            ? '${(dialogValue / 10).toStringAsFixed(1)} $unit'
+                            : '$dialogValue $unit',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
                     ),
-                    Text(' $unit'),
                     const SizedBox(width: 20),
                     IconButton(
                       onPressed: () => setDialogState(() => dialogValue += step),

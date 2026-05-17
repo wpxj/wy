@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../services/health_data_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 心率监测页 - 使用 huangjing-rules 设计规范
 class HeartRatePage extends StatefulWidget {
@@ -122,7 +123,7 @@ class _HeartRatePageState extends State<HeartRatePage> {
           foregroundColor: Colors.white,
         ),
         body: Center(
-          child: CircularProgressIndicator(color: _heartColor),
+          child: LoadingIndicator(),
         ),
       );
     }

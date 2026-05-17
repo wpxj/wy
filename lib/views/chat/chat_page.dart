@@ -5,6 +5,8 @@ import '../../services/chat_service.dart';
 import '../../services/chat_remote_service.dart' as remote;
 import '../../models/chat_models.dart';
 import '../moments/moments_page.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 聊天页面 - 仿微信/QQ界面
 class ChatPage extends StatefulWidget {
@@ -489,11 +491,63 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   Widget _buildEmptyState(String message, IconData icon) {
-    return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, size: 64, color: Colors.grey[300]),
-      const SizedBox(height: 16),
-      Text(message, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[600])),
-    ]));
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // 种子发芽动画
+          Container(
+            width: 100,
+            height: 100,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF4CAF50),
+                  Color(0xFF81C784),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.greenAccent,
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: const Center(
+              child: Icon(
+                Icons.eco,
+                size: 60,
+                color: Colors.white,
+              ),
+            ),
+          )
+              .animate(
+                onPlay: (controller) => controller.repeat(reverse: true),
+              )
+              .scale(
+                begin: const Offset(0.8, 0.8),
+                end: const Offset(1.1, 1.1),
+                duration: const Duration(milliseconds: 1200),
+                curve: Curves.easeInOut,
+              )
+              .fadeIn(duration: const Duration(milliseconds: 800)),
+          const SizedBox(height: 24),
+          const Text(
+            '还没有聊天记录，开始对话吧',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   String _formatTime(DateTime? time) {
@@ -1123,7 +1177,7 @@ class _ChatDetailViewState extends State<_ChatDetailView> {
             ),
           ),
           if (_isLoading)
-            const Expanded(child: Center(child: CircularProgressIndicator())),
+            Expanded(child: Center(child: LoadingIndicator())),
           if (!_isLoading)
             Expanded(child: ListView.builder(
               controller: _scrollController,

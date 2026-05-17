@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../services/invite_service.dart';
 import '../../services/biometric_service.dart';
 import '../../services/settings_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -537,10 +538,7 @@ class _LoginPageState extends State<LoginPage> {
             ? const SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
+                child: LoadingIndicator(size: 24),
               )
             : Text(
                 _isRegisterMode ? '注 册' : '登 录',

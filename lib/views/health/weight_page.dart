@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../controllers/weight_controller.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 体重记录页 - 使用 huangjing-rules 设计规范
 class WeightPage extends StatelessWidget {
@@ -37,7 +38,7 @@ class WeightPage extends StatelessWidget {
               foregroundColor: Colors.white,
             ),
             body: Center(
-              child: CircularProgressIndicator(color: _weightColor),
+              child: LoadingIndicator(),
             ),
           );
         }

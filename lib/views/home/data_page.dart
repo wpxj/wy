@@ -8,6 +8,7 @@ import '../../services/health_data_service.dart';
 import '../../services/deepseek_service.dart';
 import '../../services/doubao_service.dart';
 import '../../services/settings_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// ============================================================================
 /// 设计系统常量 (HuangJing Design Rules)
@@ -834,7 +835,7 @@ class _DataPageState extends State<DataPage> {
 
   Widget _buildPeriodAchievement() {
     if (_currentStats == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: LoadingIndicator());
     }
 
     final stats = _currentStats!;
@@ -1036,7 +1037,7 @@ class _DataPageState extends State<DataPage> {
               Text(_douyinAnalysis, style: TextStyle(fontSize: 15, height: 1.8, color: _textSecondary)),
               if (_isLoadingAI) ...[
                 const SizedBox(height: DataPageColors.spacingMd),
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                Center(child: LoadingIndicator()),
               ],
             ],
           ),
@@ -1119,7 +1120,7 @@ class _DataPageState extends State<DataPage> {
               Divider(color: Colors.blue.shade200),
               const SizedBox(height: DataPageColors.spacingMd),
               if (_isLoadingAI)
-                const Center(child: Column(children: [CircularProgressIndicator(strokeWidth: 2), SizedBox(height: 16), Text('正在分析健康数据...', style: TextStyle(color: Colors.grey))]))
+                Center(child: Column(children: [LoadingIndicator(), SizedBox(height: 16), Text('正在分析健康数据...', style: TextStyle(color: Colors.grey))]))
               else if (analysis.isNotEmpty)
                 Text(analysis, style: TextStyle(fontSize: 14, height: 1.8, color: Colors.blue.shade800))
               else

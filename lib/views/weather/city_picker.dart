@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:liquid_glass_ui/liquid_glass_ui.dart';
 import '../../services/open_meteo_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 城市选择页面
 class CityPicker extends StatefulWidget {
@@ -111,7 +112,7 @@ class _CityPickerState extends State<CityPicker> {
                           child: SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: LoadingIndicator(size: 20),
                           ),
                         )
                       : IconButton(
@@ -158,7 +159,7 @@ class _CityPickerState extends State<CityPicker> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: Color(0xFF4CAF50)),
+            LoadingIndicator(),
             const SizedBox(height: 16),
             Text('正在搜索...', style: TextStyle(color: _isDark ? Colors.white70 : Colors.grey[600])),
           ],

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:liquid_glass_ui/liquid_glass_ui.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../controllers/user_controller.dart';
 import '../../controllers/health_controller.dart';
@@ -14,6 +15,7 @@ import '../profile/profile_detail_page.dart';
 import '../chat/chat_page.dart';
 import '../weather/weather_page.dart';
 import 'data_page.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// ============================================================================
 /// 设计系统常量 (HuangJing Design Rules)
@@ -182,14 +184,7 @@ class _HomeContent extends StatefulWidget {
 }
 
 class _HomeContentState extends State<_HomeContent> {
-  final List<Map<String, dynamic>> _healthFeatures = [
-    {'icon': Icons.directions_walk, 'title': '运动记录', 'color': AppColors.nearlyBlue, 'route': '/steps'},
-    {'icon': Icons.water_drop, 'title': '饮水记录', 'color': AppColors.nearlyTeal, 'route': '/water'},
-    {'icon': Icons.bedtime, 'title': '睡眠分析', 'color': AppColors.nearlyDarkBlue, 'route': '/sleep'},
-    {'icon': Icons.local_fire_department, 'title': '卡路里', 'color': AppColors.primary, 'route': '/steps'},
-    {'icon': Icons.favorite, 'title': '心率监测', 'color': Colors.red, 'route': '/heart'},
-    {'icon': Icons.monitor_weight, 'title': '体重记录', 'color': AppColors.darkGrey, 'route': '/weight'},
-  ];
+  bool _dewDropVisible = false;
 
   final List<String> _tips = [
     '建议每天饮水量保持在 1500-2000ml',
@@ -215,7 +210,7 @@ class _HomeContentState extends State<_HomeContent> {
   Color get _cardColor => _isDark ? AppColors.cardDark : AppColors.cardLight;
   Color get _textPrimary => _isDark ? AppColors.nearlyWhite : AppColors.darkerText;
   Color get _textSecondary => _isDark ? AppColors.lightTextDark : AppColors.lightText;
-  Color get _textMuted => _isDark ? AppColors.lightTextDark : AppColors.grey;
+  
 
   @override
   Widget build(BuildContext context) {
@@ -224,20 +219,19 @@ class _HomeContentState extends State<_HomeContent> {
         if (controller.isLoading) {
           return Scaffold(
             backgroundColor: _bgColor,
-            body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            body: Center(child: LoadingIndicator()),
           );
         }
 
-        final data = controller.todayData;
         final todayData = {
-          'steps': data?.steps ?? 0,
-          'stepsGoal': data?.stepsGoal ?? 10000,
-          'water': data?.water ?? 0,
-          'waterGoal': data?.waterGoal ?? 8,
-          'sleep': data?.sleepHours ?? 0,
-          'sleepGoal': data?.sleepGoal ?? 8,
-          'calories': data?.calories ?? 0,
-          'heartRate': data?.heartRate ?? 0,
+          'steps': controller.steps,
+          'stepsGoal': controller.stepsGoal,
+          'water': controller.water,
+          'waterGoal': controller.waterGoal,
+          'sleep': controller.sleepHours,
+          'sleepGoal': controller.sleepGoal,
+          'calories': controller.calories,
+          'heartRate': controller.heartRate,
         };
 
         return Scaffold(
@@ -249,19 +243,72 @@ class _HomeContentState extends State<_HomeContent> {
                 try {
                   await WeightController.to.refreshData();
                 } catch (_) {}
+                // 触发露珠滴落动画
+                if (mounted) {
+                  setState(() => _dewDropVisible = true);
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  if (mounted) {
+                    setState(() => _dewDropVisible = false);
+                  }
+                }
               },
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(context, controller),
-                    _buildHealthOverview(todayData, context),
-                    _buildQuickActions(context),
-                    _buildHealthFeatures(context),
-                    _buildHealthTips(context),
-                    const SizedBox(height: 100),
-                  ],
-                ),
+              child: Stack(
+                children: [
+                  SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(context, controller),
+                        _buildHealthOverview(todayData, context),
+                        _buildQuickActions(context),
+                        _buildHealthTips(context),
+                        const SizedBox(height: 100),
+                      ],
+                    ),
+                  ),
+                  // 露珠滴落动画
+                  if (_dewDropVisible)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFF00B6F0), // nearlyBlue
+                                Color(0xFF2633C5), // nearlyDarkBlue
+                              ],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                            ),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0xFF00B6F0),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                        )
+                            .animate()
+                            .slideY(
+                              begin: -1.0,
+                              end: 0.0,
+                              duration: 300.ms,
+                              curve: Curves.easeOut,
+                            )
+                            .fadeOut(
+                              duration: 200.ms,
+                              delay: 300.ms,
+                            ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -454,61 +501,99 @@ class _HomeContentState extends State<_HomeContent> {
             gradient: gradient,
             borderRadius: BorderRadius.circular(AppColors.radiusLg),
           ),
-          child: LiquidGlassContainer(
-            blur: 8,
-            opacity: 0.15,
-            borderRadius: BorderRadius.circular(AppColors.radiusLg),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                const Icon(Icons.calendar_today, color: Colors.white, size: 20),
-                const SizedBox(width: 10),
-                Text(_getCurrentDate(), style: const TextStyle(color: Colors.white, fontSize: 16)),
-                const Spacer(),
-                Obx(() {
-                  if (weatherController != null && weatherController.temperature.value != 0) {
-                    return Row(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+              child: Container(
+                padding: const EdgeInsets.all(5.0),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Stack(
+                  children: [
+                    Row(
                       children: [
-                        // 城市名
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 50),
-                          child: Text(
-                            weatherController.cityName.value.isNotEmpty
-                                ? weatherController.cityName.value
-                                : '--',
-                            style: const TextStyle(color: Colors.white, fontSize: 11),
-                            overflow: TextOverflow.ellipsis,
+                        const Icon(Icons.calendar_today, color: Colors.white, size: 20),
+                        const SizedBox(width: 10),
+                        Text(_getCurrentDate(), style: const TextStyle(color: Colors.white, fontSize: 16)),
+                        const Spacer(),
+                        Obx(() {
+                          if (weatherController != null && weatherController.temperature.value != 0) {
+                            return Row(
+                              children: [
+                                // 城市名
+                                Container(
+                                  constraints: const BoxConstraints(maxWidth: 50),
+                                  child: Text(
+                                    weatherController.cityName.value.isNotEmpty
+                                        ? weatherController.cityName.value
+                                        : '--',
+                                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _buildWeatherIcon(weatherController.weatherText.value)
+                                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                                    .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
+                                const SizedBox(width: 5),
+                                Text('${weatherController.weatherText.value} ${weatherController.temperature.value.toInt()}°C',
+                                    style: const TextStyle(color: Colors.white))
+                                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                                    .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 3), curve: Curves.easeInOut),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              // 城市名（默认）
+                              Container(
+                                constraints: const BoxConstraints(maxWidth: 50),
+                                child: const Text('--', style: TextStyle(color: Colors.white, fontSize: 11)),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(Icons.wb_sunny, color: Colors.yellow, size: 20)
+                                  .animate(onPlay: (c) => c.repeat(reverse: true))
+                                  .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
+                              const SizedBox(width: 5),
+                              Text('晴 --°C', style: const TextStyle(color: Colors.white))
+                                  .animate(onPlay: (c) => c.repeat(reverse: true))
+                                  .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 3), curve: Curves.easeInOut),
+                            ],
+                          );
+                        }),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.chevron_right, color: Colors.white70, size: 20),
+                      ],
+                    ),
+                    // 顶部微弱高光
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 24,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(24),
+                            topRight: Radius.circular(24),
+                          ),
+                          gradient: LinearGradient(
+                            colors: [
+                              Color.fromRGBO(255, 255, 255, 0.05),
+                              Color.fromRGBO(255, 255, 255, 0.0),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        _buildWeatherIcon(weatherController.weatherText.value)
-                            .animate(onPlay: (c) => c.repeat(reverse: true))
-                            .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
-                        const SizedBox(width: 5),
-                        Text('${weatherController.weatherText.value} ${weatherController.temperature.value.toInt()}°C',
-                            style: const TextStyle(color: Colors.white)),
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      // 城市名（默认）
-                      Container(
-                        constraints: const BoxConstraints(maxWidth: 50),
-                        child: const Text('--', style: TextStyle(color: Colors.white, fontSize: 11)),
                       ),
-                      const SizedBox(width: 8),
-                      Icon(Icons.wb_sunny, color: Colors.yellow, size: 20)
-                          .animate(onPlay: (c) => c.repeat(reverse: true))
-                          .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
-                      const SizedBox(width: 5),
-                      const Text('晴 --°C', style: TextStyle(color: Colors.white)),
-                    ],
-                  );
-                }),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: Colors.white70, size: 20),
-              ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -606,6 +691,7 @@ class _HomeContentState extends State<_HomeContent> {
               color: AppColors.nearlyBlue,
               index: 0,
               isDark: _isDark,
+              onTap: () => Get.toNamed('/steps'),
             )),
             const SizedBox(width: AppColors.spacingSm),
             Expanded(child: _GoalAchievementCard(
@@ -616,6 +702,7 @@ class _HomeContentState extends State<_HomeContent> {
               color: AppColors.nearlyTeal,
               index: 1,
               isDark: _isDark,
+              onTap: () => Get.toNamed('/water'),
             )),
           ],
         ),
@@ -630,16 +717,18 @@ class _HomeContentState extends State<_HomeContent> {
               color: AppColors.nearlyDarkBlue,
               index: 2,
               isDark: _isDark,
+              onTap: () => Get.toNamed('/sleep'),
             )),
             const SizedBox(width: AppColors.spacingSm),
             Expanded(child: _GoalAchievementCard(
               title: '心率',
-              value: '${todayData['heartRate']}',
+              value: ((todayData['heartRate'] as num?) ?? 0) > 0 ? '${todayData['heartRate']}' : '--',
               goal: 'bpm',
               icon: Icons.favorite,
               color: Colors.red,
               index: 3,
               isDark: _isDark,
+              onTap: () => Get.toNamed('/heart'),
             )),
           ],
         ),
@@ -654,6 +743,7 @@ class _HomeContentState extends State<_HomeContent> {
               color: AppColors.darkGrey,
               index: 4,
               isDark: _isDark,
+              onTap: () => Get.toNamed('/weight'),
             )),
             const SizedBox(width: AppColors.spacingSm),
             Expanded(child: _GoalAchievementCard(
@@ -671,103 +761,9 @@ class _HomeContentState extends State<_HomeContent> {
     );
   }
 
-  Widget _buildGradientProgressBar(double progress, Color color) {
-    // 暖绿渐进：从 #4CAF50 到 #81C784
-    final gradient = LinearGradient(
-      colors: [AppColors.primaryGradientStart, AppColors.primaryGradientEnd],
-    );
-    
-    // 背景色
-    final backgroundColor = _isDark ? Colors.white12 : Colors.grey.shade200;
-    
-    return SizedBox(
-      height: 4,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppColors.radiusSm),
-        child: Stack(
-          children: [
-            // 背景条
-            Container(
-              color: backgroundColor,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-            // 前景渐变条（宽度根据进度比例）
-            FractionallySizedBox(
-              widthFactor: progress.clamp(0.0, 1.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: gradient,
-                ),
-              ).animate(
-                onPlay: (controller) => controller.repeat(),
-              ).shimmer(
-                duration: const Duration(milliseconds: 1500),
-                angle: 0, // 水平方向
-                size: 0.3, // 光脉宽度比例
-                color: Colors.white.withAlpha(100),
-              ),
-            ),
-            // 100% 完成时的闪烁效果
-            if (progress >= 1.0)
-              Container(
-                color: AppColors.primary.withAlpha(100),
-              ).animate(
-                onPlay: (controller) => controller,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  
 
-  Widget _buildDataCard(String title, String value, String goal, IconData icon, Color color, int index) {
-    final progress = title == '心率'
-        ? 0.7
-        : (int.tryParse(value.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0) /
-            (int.tryParse(goal.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-        },
-        borderRadius: BorderRadius.circular(AppColors.radiusLg),
-        child: Container(
-          decoration: BoxDecoration(
-            color: _cardColor,
-            borderRadius: BorderRadius.circular(AppColors.radiusLg),
-            boxShadow: AppColors.getCardShadow(_isDark ? Brightness.dark : Brightness.light),
-          ),
-          padding: const EdgeInsets.all(AppColors.spacingLg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 圆形图标背景
-              Container(
-                padding: const EdgeInsets.all(AppColors.spacingSm + 2),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: AppColors.spacingSm + 4),
-              Text(title, style: TextStyle(fontSize: 14, color: _textMuted, fontWeight: FontWeight.w600)),
-              const SizedBox(height: AppColors.spacingXs),
-              Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
-              const SizedBox(height: AppColors.spacingXs),
-              Text('目标: $goal', style: TextStyle(fontSize: 12, color: _textSecondary)),
-              const SizedBox(height: AppColors.spacingSm),
-              // 流光光脉进度条
-              _buildGradientProgressBar(progress.clamp(0.0, 1.0), color),
-            ],
-          ),
-        ),
-      ),
-    ).animate().fadeIn(delay: Duration(milliseconds: 100 * index), duration: const Duration(milliseconds: 600)).slideY(begin: 0.2, end: 0, delay: Duration(milliseconds: 100 * index), duration: const Duration(milliseconds: 600), curve: Curves.fastOutSlowIn);
-  }
+  
 
   Color _getBmiColor(String category) {
     switch (category) {
@@ -837,78 +833,9 @@ class _HomeContentState extends State<_HomeContent> {
     );
   }
 
-  // =========================================================================
-  // 健康功能入口
-  // =========================================================================
-  Widget _buildHealthFeatures(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppColors.spacingLg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('健康功能', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
-              TextButton(onPressed: () {}, child: Text('查看全部', style: TextStyle(color: AppColors.primary))),
-            ],
-          ),
-          const SizedBox(height: AppColors.spacingSm),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              childAspectRatio: 1,
-              crossAxisSpacing: AppColors.spacingSm,
-              mainAxisSpacing: AppColors.spacingSm,
-            ),
-            itemCount: _healthFeatures.length,
-            itemBuilder: (context, index) => _buildFeatureItem(_healthFeatures[index], index),
-          ),
-        ],
-      ),
-    );
-  }
+  
 
-  Widget _buildFeatureItem(Map<String, dynamic> feature, int index) {
-    final color = feature['color'] as Color;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          Get.toNamed(feature['route']);
-        },
-        borderRadius: BorderRadius.circular(AppColors.radiusLg),
-        child: Container(
-          decoration: BoxDecoration(
-            color: _cardColor,
-            borderRadius: BorderRadius.circular(AppColors.radiusLg),
-            boxShadow: AppColors.getCardShadow(_isDark ? Brightness.dark : Brightness.light),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // 圆形图标背景
-              Container(
-                padding: const EdgeInsets.all(AppColors.spacingSm + 2),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(feature['icon'] as IconData, color: color, size: 24),
-              ),
-              const SizedBox(height: AppColors.spacingSm),
-              Text(feature['title'] as String,
-                  style: TextStyle(fontSize: 12, color: _textPrimary, fontWeight: FontWeight.w500)),
-            ],
-          ),
-        ),
-      ),
-    ).animate().fadeIn(delay: Duration(milliseconds: 100 * index), duration: const Duration(milliseconds: 600)).slideY(begin: 0.2, end: 0, delay: Duration(milliseconds: 100 * index), duration: const Duration(milliseconds: 600), curve: Curves.fastOutSlowIn);
-  }
+  
 
   // =========================================================================
   // 健康小贴士
@@ -1085,6 +1012,7 @@ class _GoalAchievementCard extends StatefulWidget {
   final Color color;
   final int index;
   final bool isDark;
+  final VoidCallback? onTap;
 
   const _GoalAchievementCard({
     required this.title,
@@ -1094,6 +1022,7 @@ class _GoalAchievementCard extends StatefulWidget {
     required this.color,
     required this.index,
     required this.isDark,
+    this.onTap,
   });
 
   @override
@@ -1241,9 +1170,7 @@ class __GoalAchievementCardState extends State<_GoalAchievementCard>
   @override
   Widget build(BuildContext context) {
     final double progress = _calculateProgress();
-    if (_previousProgress == null) {
-      _previousProgress = progress;
-    }
+    _previousProgress ??= progress;
 
     final Color cardColor = _getCardColor();
     final Color textMuted = _getTextMuted();
@@ -1253,7 +1180,7 @@ class __GoalAchievementCardState extends State<_GoalAchievementCard>
     final List<BoxShadow> baseShadows =
         AppColors.getCardShadow(widget.isDark ? Brightness.dark : Brightness.light);
     final BoxShadow greenGlow = BoxShadow(
-      color: AppColors.primary.withOpacity(_shadowIntensity.value * 0.6),
+      color: AppColors.primary.withValues(alpha: _shadowIntensity.value * 0.6),
       blurRadius: 20 + _shadowIntensity.value * 10,
       spreadRadius: 2,
     );
@@ -1268,9 +1195,10 @@ class __GoalAchievementCardState extends State<_GoalAchievementCard>
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () {
+                  onTap: widget.onTap != null ? () {
                     HapticFeedback.lightImpact();
-                  },
+                    widget.onTap!();
+                  } : null,
                   borderRadius: BorderRadius.circular(AppColors.radiusLg),
                   child: Container(
                     decoration: BoxDecoration(
@@ -1279,36 +1207,40 @@ class __GoalAchievementCardState extends State<_GoalAchievementCard>
                       boxShadow: [...baseShadows, greenGlow],
                     ),
                     padding: const EdgeInsets.all(AppColors.spacingLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Stack(
                       children: [
-                        // 圆形图标背景
-                        Container(
-                          padding: const EdgeInsets.all(AppColors.spacingSm + 2),
-                          decoration: BoxDecoration(
-                            color: widget.color.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(widget.icon, color: widget.color, size: 20),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 圆形图标背景
+                            Container(
+                              padding: const EdgeInsets.all(AppColors.spacingSm + 2),
+                              decoration: BoxDecoration(
+                                color: widget.color.withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(widget.icon, color: widget.color, size: 20),
+                            ),
+                            const SizedBox(height: AppColors.spacingSm + 4),
+                            Text(widget.title,
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    color: textMuted,
+                                    fontWeight: FontWeight.w600)),
+                            const SizedBox(height: AppColors.spacingXs),
+                            Text(widget.value,
+                                style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.color)),
+                            const SizedBox(height: AppColors.spacingXs),
+                            Text('目标: ${widget.goal}',
+                                style: TextStyle(fontSize: 12, color: textSecondary)),
+                            const SizedBox(height: AppColors.spacingSm),
+                            // 流光光脉进度条
+                            _buildGradientProgressBar(progress, widget.color),
+                          ],
                         ),
-                        const SizedBox(height: AppColors.spacingSm + 4),
-                        Text(widget.title,
-                            style: TextStyle(
-                                fontSize: 14,
-                                color: textMuted,
-                                fontWeight: FontWeight.w600)),
-                        const SizedBox(height: AppColors.spacingXs),
-                        Text(widget.value,
-                            style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: widget.color)),
-                        const SizedBox(height: AppColors.spacingXs),
-                        Text('目标: ${widget.goal}',
-                            style: TextStyle(fontSize: 12, color: textSecondary)),
-                        const SizedBox(height: AppColors.spacingSm),
-                        // 流光光脉进度条
-                        _buildGradientProgressBar(progress, widget.color),
                         // 进度条右侧的对勾图标（当进度 >= 1.0 时显示）
                         if (progress >= 1.0)
                           Positioned(
@@ -1476,7 +1408,7 @@ class _InviteBottomSheetState extends State<_InviteBottomSheet> {
           Text('每成功邀请1位好友注册，双方各获得健康积分奖励', style: TextStyle(color: isDark ? AppColors.lightTextDark : AppColors.lightText, fontSize: 14)),
           const SizedBox(height: 24),
           if (_isLoading)
-            const CircularProgressIndicator()
+            LoadingIndicator()
           else if (_inviteCode != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),

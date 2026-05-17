@@ -4,6 +4,7 @@ import 'package:liquid_glass_ui/liquid_glass_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../models/moment.dart';
 import '../../controllers/moment_controller.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 评论弹窗
 class CommentSheet extends StatefulWidget {
@@ -110,7 +111,7 @@ class _CommentSheetState extends State<CommentSheet> {
           // 评论列表
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: LoadingIndicator())
                 : _comments.isEmpty
                     ? Center(
                         child: Column(

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../controllers/moment_controller.dart';
 import '../../models/moment.dart';
 import 'comment_sheet.dart';
+import '../../widgets/loading_indicator.dart';
 
 /// 朋友圈主页
 class MomentsPage extends StatelessWidget {
@@ -21,7 +22,7 @@ class MomentsPage extends StatelessWidget {
         init: Get.find<MomentController>(),
         builder: (controller) {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: LoadingIndicator());
           }
 
           if (controller.moments.isEmpty) {
@@ -29,17 +30,54 @@ class MomentsPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.photo_album_outlined,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '暂无动态',
+                  // 种子发芽动画
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Color(0xFF4CAF50),
+                          Color(0xFF81C784),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.greenAccent,
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.eco,
+                        size: 60,
+                        color: Colors.white,
+                      ),
+                    ),
+                  )
+                      .animate(
+                        onPlay: (controller) => controller.repeat(reverse: true),
+                      )
+                      .scale(
+                        begin: const Offset(0.8, 0.8),
+                        end: const Offset(1.1, 1.1),
+                        duration: 1200.ms,
+                        curve: Curves.easeInOut,
+                      )
+                      .fadeIn(duration: 800.ms),
+                  const SizedBox(height: 24),
+                  const Text(
+                    '还没有动态，分享你的健康日常吧',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.outline,
                       fontSize: 16,
+                      color: Colors.grey,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],

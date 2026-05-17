@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../controllers/user_controller.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 class ProfileSetupPage extends StatefulWidget {
   final bool isFirstTime;
@@ -356,13 +357,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                     ),
                   ),
                   child: _isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 24,
                           height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
+                          child: LoadingIndicator(size: 24),
                         )
                       : Text(
                           _isFirstTime ? '开始使用' : '保存',

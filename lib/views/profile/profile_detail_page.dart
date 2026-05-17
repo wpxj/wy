@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../controllers/user_controller.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 个人信息详情页面
 class ProfileDetailPage extends StatefulWidget {
@@ -202,14 +203,11 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> with TickerProvid
                             shape: BoxShape.circle,
                             color: Colors.white24,
                           ),
-                          child: const Center(
+                          child: Center(
                             child: SizedBox(
                               width: 30,
                               height: 30,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
+                              child: LoadingIndicator(size: 30),
                             ),
                           ),
                         );

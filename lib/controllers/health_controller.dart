@@ -13,6 +13,12 @@ class HealthController extends GetxController {
   final _todayData = Rxn<DailyHealthData>();
   final _isLoading = true.obs;
   final _isInitialized = false.obs;
+  
+  // 独立的目标 observable 变量，用于实时同步
+  final stepsGoalRx = 10000.obs;
+  final waterGoalRx = 8.obs;
+  final sleepGoalRx = 8.0.obs;
+  final caloriesGoalRx = 2000.obs;
 
   // Getters
   DailyHealthData? get todayData => _todayData.value;
@@ -21,13 +27,14 @@ class HealthController extends GetxController {
   
   // 便捷访问
   int get steps => _todayData.value?.steps ?? 0;
-  int get stepsGoal => _todayData.value?.stepsGoal ?? 10000;
+  int get stepsGoal => stepsGoalRx.value;
   int get water => _todayData.value?.water ?? 0;
-  int get waterGoal => _todayData.value?.waterGoal ?? 8;
+  int get waterGoal => waterGoalRx.value;
   double get sleepHours => _todayData.value?.sleepHours ?? 0;
-  double get sleepGoal => _todayData.value?.sleepGoal ?? 8;
+  double get sleepGoal => sleepGoalRx.value;
   int get calories => _todayData.value?.calories ?? 0;
   int get heartRate => _todayData.value?.heartRate ?? 0;
+  int get caloriesGoal => caloriesGoalRx.value;
 
   @override
   void onInit() {
@@ -47,6 +54,11 @@ class HealthController extends GetxController {
     try {
       final data = await _healthService.getTodayData();
       _todayData.value = data;
+      // 同步更新独立的目标 Rx 变量
+      stepsGoalRx.value = data.stepsGoal;
+      waterGoalRx.value = data.waterGoal;
+      sleepGoalRx.value = data.sleepGoal;
+      caloriesGoalRx.value = data.caloriesGoal;
     } catch (e) {
       // 忽略错误
     } finally {

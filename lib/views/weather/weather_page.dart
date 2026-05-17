@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:liquid_glass_ui/liquid_glass_ui.dart';
 import '../../controllers/weather_controller.dart';
 import 'city_picker.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 天气详情页 - 使用 huangjing-rules 设计规范
 class WeatherPage extends StatefulWidget {
@@ -77,7 +78,7 @@ class _WeatherPageState extends State<WeatherPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: Colors.white),
+            LoadingIndicator(),
             const SizedBox(height: 16),
             Text(
               '正在获取天气...',

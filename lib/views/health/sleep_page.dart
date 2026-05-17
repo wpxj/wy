@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../services/health_data_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 睡眠分析页 - 使用 huangjing-rules 设计规范
 class SleepPage extends StatefulWidget {
@@ -88,7 +89,7 @@ class _SleepPageState extends State<SleepPage> {
           foregroundColor: Colors.white,
         ),
         body: Center(
-          child: CircularProgressIndicator(color: _sleepColor),
+          child: LoadingIndicator(),
         ),
       );
     }

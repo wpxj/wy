@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../services/settings_service.dart';
 import '../../services/biometric_service.dart';
 import '../../controllers/ai_status_controller.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 隐私设置页面
 class PrivacySettingsPage extends StatefulWidget {
@@ -128,7 +129,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage> with TickerPr
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(child: LoadingIndicator()),
       );
     }
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../services/auth_service.dart';
 import '../services/invite_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 邀请码底部弹窗组件
 class InviteBottomSheet extends StatefulWidget {
@@ -118,7 +119,7 @@ class _InviteBottomSheetState extends State<InviteBottomSheet> {
           const SizedBox(height: 24),
           // 邀请码展示区
           if (_isLoading)
-            const CircularProgressIndicator()
+            LoadingIndicator()
           else if (_inviteCode != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),

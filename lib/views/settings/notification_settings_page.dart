@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/settings_service.dart';
+import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
 /// 通知设置页面
 class NotificationSettingsPage extends StatefulWidget {
@@ -119,7 +120,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> wit
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(child: LoadingIndicator()),
       );
     }
 
