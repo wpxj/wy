@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../controllers/user_controller.dart';
 import '../../controllers/health_controller.dart';
@@ -10,33 +9,26 @@ import '../../controllers/weight_controller.dart';
 import '../../controllers/weather_controller.dart';
 import '../../services/auth_service.dart';
 import '../../services/invite_service.dart';
+import '../../services/health_sync_service.dart';
 import '../profile/profile_page.dart';
 import '../profile/profile_detail_page.dart';
-import '../chat/chat_page.dart';
 import '../weather/weather_page.dart';
+import '../report/report_preview_page.dart';
 import 'data_page.dart';
 import 'package:huangjing_health_v2/widgets/loading_indicator.dart';
 
-/// ============================================================================
-/// 设计系统常量 (HuangJing Design Rules)
-/// ============================================================================
 class AppColors {
-  // 主色调
   static const Color primary = Color(0xFF4CAF50);
   static const Color primaryLight = Color(0xFF81C784);
   static const Color primaryGradientStart = Color(0xFF4CAF50);
   static const Color primaryGradientEnd = Color(0xFF81C784);
-
-  // HuangJing Design Rules 颜色系统
-  static const Color nearlyBlue = Color(0xFF00B6F0);        // 主强调色
-  static const Color nearlyDarkBlue = Color(0xFF2633C5);    // 深色强调
-  static const Color nearlyBlack = Color(0xFF213333);       // 深色背景
-  static const Color nearlyTeal = Color(0xFF54D3C2);        // 酒店预订主题主色
-  static const Color notWhite = Color(0xFFEDF0F2);          // 次级背景
-  static const Color darkGrey = Color(0xFF313A44);          // 深色图标
-  static const Color deactivatedText = Color(0xFF767676);   // 禁用状态
-
-  // 中性色
+  static const Color nearlyBlue = Color(0xFF00B6F0);
+  static const Color nearlyDarkBlue = Color(0xFF2633C5);
+  static const Color nearlyBlack = Color(0xFF213333);
+  static const Color nearlyTeal = Color(0xFF54D3C2);
+  static const Color notWhite = Color(0xFFEDF0F2);
+  static const Color darkGrey = Color(0xFF313A44);
+  static const Color deactivatedText = Color(0xFF767676);
   static const Color nearlyWhite = Color(0xFFFFFFFF);
   static const Color backgroundLight = Color(0xFFF5F7FA);
   static const Color backgroundDark = Color(0xFF0D2818);
@@ -44,29 +36,23 @@ class AppColors {
   static const Color cardDark = Color(0xFF1A3D2E);
   static const Color grey = Color(0xFF3A5160);
   static const Color lightGrey = Color(0xFF8A9BA8);
+  static const Color darkerText = Color(0xFF17262A);
+  static const Color darkText = Color(0xFF253840);
+  static const Color lightText = Color(0xFF4A6572);
+  static const Color lightTextDark = Color(0xFFB8C5CC);
 
-  // 文字色 (HuangJing Design Rules)
-  static const Color darkerText = Color(0xFF17262A);        // 标题文字
-  static const Color darkText = Color(0xFF253840);          // 正文文字
-  static const Color lightText = Color(0xFF4A6572);         // 辅助文字
-  static const Color lightTextDark = Color(0xFFB8C5CC);     // 暗色模式辅助文字
-
-  // 间距
   static const double spacingXs = 4;
   static const double spacingSm = 8;
   static const double spacingMd = 12;
   static const double spacingLg = 16;
   static const double spacingXl = 18;
   static const double spacingXxl = 24;
-
-  // 圆角
   static const double radiusSm = 4;
   static const double radiusMd = 8;
   static const double radiusLg = 20;
   static const double radiusXl = 24;
   static const double radiusXxl = 32;
 
-  // 阴影 (HuangJing Design Rules: opacity 0.6)
   static BoxShadow cardShadow(bool isDark) => BoxShadow(
         color: isDark ? Colors.black.withValues(alpha: 0.6) : Colors.grey.withValues(alpha: 0.6),
         offset: const Offset(4, 4),
@@ -80,57 +66,30 @@ class AppColors {
       );
 
   static List<BoxShadow> getCardShadow(Brightness brightness) {
-    // 三层阴影系统
     return [
-      BoxShadow(
-        offset: const Offset(0, 2),
-        blurRadius: 4,
-        color: Colors.black.withValues(alpha: 0.05),
-      ),
-      BoxShadow(
-        offset: const Offset(0, 8),
-        blurRadius: 16,
-        color: Colors.black.withValues(alpha: 0.08),
-      ),
-      BoxShadow(
-        offset: const Offset(0, 16),
-        blurRadius: 32,
-        color: Colors.black.withValues(alpha: 0.06),
-      ),
+      BoxShadow(offset: const Offset(0, 2), blurRadius: 4, color: Colors.black.withValues(alpha: 0.05)),
+      BoxShadow(offset: const Offset(0, 8), blurRadius: 16, color: Colors.black.withValues(alpha: 0.08)),
+      BoxShadow(offset: const Offset(0, 16), blurRadius: 32, color: Colors.black.withValues(alpha: 0.06)),
     ];
   }
 }
 
-/// ============================================================================
-/// 首页主页面
-/// ============================================================================
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
-
-  final List<Widget> _pages = [
-    const _HomeContent(),
-    const DataPage(),
-    const ChatPage(),
-    const ProfilePage(),
-  ];
+  final List<Widget> _pages = const [_HomeContent(), DataPage(), ProfilePage()];
 
   @override
   Widget build(BuildContext context) {
     final isDark = _isDarkMode(context);
-
     return Scaffold(
       backgroundColor: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: _buildBottomNav(isDark),
     );
   }
@@ -144,13 +103,7 @@ class _HomePageState extends State<HomePage> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.cardDark : AppColors.cardLight,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, -5))],
       ),
       child: BottomNavigationBar(
         currentIndex: _currentIndex,
@@ -165,7 +118,6 @@ class _HomePageState extends State<HomePage> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: '首页'),
           BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: '数据'),
-          BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), activeIcon: Icon(Icons.chat_bubble), label: '聊天'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: '我的'),
         ],
       ),
@@ -173,25 +125,15 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// ============================================================================
-/// 首页内容
-/// ============================================================================
 class _HomeContent extends StatefulWidget {
   const _HomeContent();
-
   @override
   State<_HomeContent> createState() => _HomeContentState();
 }
 
 class _HomeContentState extends State<_HomeContent> {
   bool _dewDropVisible = false;
-
-  final List<String> _tips = [
-    '建议每天饮水量保持在 1500-2000ml',
-    '保持每天 7-8 小时的充足睡眠',
-    '每天步行 10000 步有助于保持健康',
-    '定时起身活动，减少久坐时间',
-  ];
+  final List<String> _tips = ['建议每天饮水量保持在 1500-2000ml', '保持每天 7-8 小时的充足睡眠', '每天步行 10000 步有助于保持健康', '定时起身活动，减少久坐时间'];
 
   @override
   void initState() {
@@ -210,28 +152,20 @@ class _HomeContentState extends State<_HomeContent> {
   Color get _cardColor => _isDark ? AppColors.cardDark : AppColors.cardLight;
   Color get _textPrimary => _isDark ? AppColors.nearlyWhite : AppColors.darkerText;
   Color get _textSecondary => _isDark ? AppColors.lightTextDark : AppColors.lightText;
-  
 
   @override
   Widget build(BuildContext context) {
     return GetX<HealthController>(
       builder: (controller) {
         if (controller.isLoading) {
-          return Scaffold(
-            backgroundColor: _bgColor,
-            body: Center(child: LoadingIndicator()),
-          );
+          return Scaffold(backgroundColor: _bgColor, body: Center(child: LoadingIndicator()));
         }
 
         final todayData = {
-          'steps': controller.steps,
-          'stepsGoal': controller.stepsGoal,
-          'water': controller.water,
-          'waterGoal': controller.waterGoal,
-          'sleep': controller.sleepHours,
-          'sleepGoal': controller.sleepGoal,
-          'calories': controller.calories,
-          'heartRate': controller.heartRate,
+          'steps': controller.steps, 'stepsGoal': controller.stepsGoal,
+          'water': controller.water, 'waterGoal': controller.waterGoal,
+          'sleep': controller.sleepHours, 'sleepGoal': controller.sleepGoal,
+          'calories': controller.calories, 'heartRate': controller.heartRate,
         };
 
         return Scaffold(
@@ -240,16 +174,12 @@ class _HomeContentState extends State<_HomeContent> {
             child: RefreshIndicator(
               onRefresh: () async {
                 await controller.refreshData();
-                try {
-                  await WeightController.to.refreshData();
-                } catch (_) {}
-                // 触发露珠滴落动画
+                try { await HealthSyncService.instance.smartSync(force: true); } catch (_) {}
+                try { await WeightController.to.refreshData(); } catch (_) {}
                 if (mounted) {
                   setState(() => _dewDropVisible = true);
                   await Future.delayed(const Duration(milliseconds: 500));
-                  if (mounted) {
-                    setState(() => _dewDropVisible = false);
-                  }
+                  if (mounted) setState(() => _dewDropVisible = false);
                 }
               },
               child: Stack(
@@ -261,51 +191,24 @@ class _HomeContentState extends State<_HomeContent> {
                         _buildHeader(context, controller),
                         _buildHealthOverview(todayData, context),
                         _buildQuickActions(context),
+                        _buildReportSharing(context),
                         _buildHealthTips(context),
                         const SizedBox(height: 100),
                       ],
                     ),
                   ),
-                  // 露珠滴落动画
                   if (_dewDropVisible)
                     Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
+                      top: 0, left: 0, right: 0,
                       child: Center(
                         child: Container(
-                          width: 30,
-                          height: 30,
+                          width: 30, height: 30,
                           decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF00B6F0), // nearlyBlue
-                                Color(0xFF2633C5), // nearlyDarkBlue
-                              ],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
+                            gradient: LinearGradient(colors: [Color(0xFF00B6F0), Color(0xFF2633C5)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0xFF00B6F0),
-                                blurRadius: 10,
-                                spreadRadius: 2,
-                              ),
-                            ],
+                            boxShadow: [BoxShadow(color: Color(0xFF00B6F0), blurRadius: 10, spreadRadius: 2)],
                           ),
-                        )
-                            .animate()
-                            .slideY(
-                              begin: -1.0,
-                              end: 0.0,
-                              duration: 300.ms,
-                              curve: Curves.easeOut,
-                            )
-                            .fadeOut(
-                              duration: 200.ms,
-                              delay: 300.ms,
-                            ),
+                        ).animate().slideY(begin: -1.0, end: 0.0, duration: 300.ms, curve: Curves.easeOut).fadeOut(duration: 200.ms, delay: 300.ms),
                       ),
                     ),
                 ],
@@ -317,55 +220,74 @@ class _HomeContentState extends State<_HomeContent> {
     );
   }
 
-  // =========================================================================
-  // 顶部问候区域 - 简化渐变 + 玻璃拟态效果 (blur: 8)
-  // =========================================================================
+  Widget _buildReportSharing(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppColors.spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppColors.spacingSm),
+                decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight]), borderRadius: BorderRadius.all(Radius.circular(AppColors.radiusMd))),
+                child: const Icon(Icons.share, color: Colors.white, size: 18),
+              ),
+              const SizedBox(width: AppColors.spacingSm),
+              Text('分享报告', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
+            ],
+          ),
+          const SizedBox(height: AppColors.spacingLg),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              _buildReportShareButton('日报告', 'daily'),
+              const SizedBox(width: AppColors.spacingLg),
+              _buildReportShareButton('周报告', 'weekly'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReportShareButton(String label, String type) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Navigator.push(context, MaterialPageRoute(builder: (_) => ReportPreviewPage(type: type)));
+        },
+        borderRadius: BorderRadius.circular(AppColors.radiusXxl),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppColors.radiusXxl), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3))),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.share, color: AppColors.primary, size: 22),
+              const SizedBox(width: AppColors.spacingSm),
+              Text(label, style: TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeader(BuildContext context, HealthController controller) {
     return Container(
       margin: const EdgeInsets.all(AppColors.spacingLg),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryGradientStart, AppColors.primaryGradientEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: const LinearGradient(colors: [AppColors.primaryGradientStart, AppColors.primaryGradientEnd], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(AppColors.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
       ),
       child: Stack(
         children: [
-          // 背景装饰圆
-          Positioned(
-            right: -30,
-            top: -30,
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.1),
-              ),
-            ),
-          ),
-          Positioned(
-            left: -20,
-            bottom: 20,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          // 主内容
+          Positioned(right: -30, top: -30, child: Container(width: 120, height: 120, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.1)))),
+          Positioned(left: -20, bottom: 20, child: Container(width: 80, height: 80, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.08)))),
           Padding(
             padding: const EdgeInsets.all(AppColors.spacingLg),
             child: Column(
@@ -379,10 +301,7 @@ class _HomeContentState extends State<_HomeContent> {
                       children: [
                         Text(_getGreeting(), style: const TextStyle(color: Colors.white70, fontSize: 14)),
                         const SizedBox(height: AppColors.spacingXs),
-                        Obx(() => Text(
-                              UserController.to.displayName,
-                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-                            )),
+                        Obx(() => Text(UserController.to.displayName, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold))),
                       ],
                     ),
                     Row(
@@ -395,7 +314,6 @@ class _HomeContentState extends State<_HomeContent> {
                   ],
                 ),
                 const SizedBox(height: AppColors.spacingLg),
-                // 天气卡片 - LiquidGlassContainer (blur: 8)
                 _buildWeatherCard(context),
               ],
             ),
@@ -409,21 +327,14 @@ class _HomeContentState extends State<_HomeContent> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onPressed();
-        },
+        onTap: () { HapticFeedback.lightImpact(); onPressed(); },
         borderRadius: BorderRadius.circular(isCircle ? 25 : 20),
         splashColor: Colors.white.withValues(alpha: 0.2),
         highlightColor: Colors.white.withValues(alpha: 0.1),
         child: Container(
-          width: isCircle ? 50 : null,
-          height: 40,
+          width: isCircle ? 50 : null, height: 40,
           padding: isCircle ? null : const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(isCircle ? 25 : 20),
-          ),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(isCircle ? 25 : 20)),
           child: Center(child: Icon(icon, color: Colors.white, size: 22)),
         ),
       ),
@@ -431,86 +342,35 @@ class _HomeContentState extends State<_HomeContent> {
   }
 
   Widget _buildWeatherCard(BuildContext context) {
-    // 获取天气控制器
     final weatherController = Get.isRegistered<WeatherController>() ? WeatherController.to : null;
-    
-    // 根据天气类型确定渐变颜色
+
     LinearGradient getWeatherGradient() {
-      // 默认：暖绿色渐变（与头部主渐变一致）
       final Color defaultStart = AppColors.primaryGradientStart;
       final Color defaultEnd = AppColors.primaryGradientEnd;
-
-      if (weatherController == null) {
-        // 无数据使用暖绿色默认
-        return LinearGradient(
-          colors: [defaultStart, defaultEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-      }
-
+      if (weatherController == null) return LinearGradient(colors: [defaultStart, defaultEnd], begin: Alignment.topLeft, end: Alignment.bottomRight);
       final int code = weatherController.weatherCode.value;
       final String text = weatherController.weatherText.value.toLowerCase();
-
-      // 晴天：weatherCode 0 或文本包含"晴"
-      if (code == 0 || text.contains('晴')) {
-        return LinearGradient(
-          colors: [const Color(0xFFFFE082), const Color(0xFFFFCA28)], // 金色渐变
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-      }
-      // 阴天/多云：weatherCode 1-3 或文本包含"云"/"阴"
-      else if ((code >= 1 && code <= 3) || text.contains('云') || text.contains('阴')) {
-        return LinearGradient(
-          colors: [const Color(0xFFE0E0E0), const Color(0xFFBDBDBD)], // 灰色渐变
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-      }
-      // 雨天：weatherCode 51-99 或文本包含"雨"
-      else if ((code >= 51 && code <= 99) || text.contains('雨')) {
-        return LinearGradient(
-          colors: [const Color(0xFF90CAF9), const Color(0xFF64B5F6)], // 蓝色渐变
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-      }
-      // 其他天气类型使用默认暖绿色
-      else {
-        return LinearGradient(
-          colors: [defaultStart, defaultEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
-      }
+      if (code == 0 || text.contains('晴')) return const LinearGradient(colors: [Color(0xFFFFE082), Color(0xFFFFCA28)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+      if ((code >= 1 && code <= 3) || text.contains('云') || text.contains('阴')) return const LinearGradient(colors: [Color(0xFFE0E0E0), Color(0xFFBDBDBD)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+      if ((code >= 51 && code <= 99) || text.contains('雨')) return const LinearGradient(colors: [Color(0xFF90CAF9), Color(0xFF64B5F6)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+      return LinearGradient(colors: [defaultStart, defaultEnd], begin: Alignment.topLeft, end: Alignment.bottomRight);
     }
 
     final gradient = getWeatherGradient();
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          Get.to(() => const WeatherPage());
-        },
+        onTap: () { HapticFeedback.lightImpact(); Get.to(() => const WeatherPage()); },
         borderRadius: BorderRadius.circular(AppColors.radiusLg),
         child: Container(
-          decoration: BoxDecoration(
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(AppColors.radiusLg),
-          ),
+          decoration: BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(AppColors.radiusLg)),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
               child: Container(
                 padding: const EdgeInsets.all(5.0),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50).withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(24),
-                ),
+                decoration: BoxDecoration(color: const Color(0xFF4CAF50).withValues(alpha: 0.05), borderRadius: BorderRadius.circular(24)),
                 child: Stack(
                   children: [
                     Row(
@@ -523,44 +383,21 @@ class _HomeContentState extends State<_HomeContent> {
                           if (weatherController != null && weatherController.temperature.value != 0) {
                             return Row(
                               children: [
-                                // 城市名
-                                Container(
-                                  constraints: const BoxConstraints(maxWidth: 50),
-                                  child: Text(
-                                    weatherController.cityName.value.isNotEmpty
-                                        ? weatherController.cityName.value
-                                        : '--',
-                                    style: const TextStyle(color: Colors.white, fontSize: 11),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
+                                Container(constraints: const BoxConstraints(maxWidth: 50), child: Text(weatherController.cityName.value.isNotEmpty ? weatherController.cityName.value : '--', style: const TextStyle(color: Colors.white, fontSize: 11), overflow: TextOverflow.ellipsis)),
                                 const SizedBox(width: 8),
-                                _buildWeatherIcon(weatherController.weatherText.value)
-                                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                                    .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
+                                _buildWeatherIcon(weatherController.weatherText.value).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
                                 const SizedBox(width: 5),
-                                Text('${weatherController.weatherText.value} ${weatherController.temperature.value.toInt()}°C',
-                                    style: const TextStyle(color: Colors.white))
-                                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                                    .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 3), curve: Curves.easeInOut),
+                                Text('${weatherController.weatherText.value} ${weatherController.temperature.value.toInt()}°C', style: const TextStyle(color: Colors.white)).animate(onPlay: (c) => c.repeat(reverse: true)).scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 3), curve: Curves.easeInOut),
                               ],
                             );
                           }
                           return Row(
                             children: [
-                              // 城市名（默认）
-                              Container(
-                                constraints: const BoxConstraints(maxWidth: 50),
-                                child: const Text('--', style: TextStyle(color: Colors.white, fontSize: 11)),
-                              ),
+                              Container(constraints: const BoxConstraints(maxWidth: 50), child: const Text('--', style: TextStyle(color: Colors.white, fontSize: 11))),
                               const SizedBox(width: 8),
-                              Icon(Icons.wb_sunny, color: Colors.yellow, size: 20)
-                                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                                  .moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
+                              Icon(Icons.wb_sunny, color: Colors.yellow, size: 20).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -3, duration: const Duration(seconds: 2), curve: Curves.easeInOut),
                               const SizedBox(width: 5),
-                              Text('晴 --°C', style: const TextStyle(color: Colors.white))
-                                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                                  .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 3), curve: Curves.easeInOut),
+                              const Text('晴 --°C', style: TextStyle(color: Colors.white)).animate(onPlay: (c) => c.repeat(reverse: true)).scale(begin: Offset(0.8, 0.8), end: Offset(1.2, 1.2), duration: Duration(seconds: 3), curve: Curves.easeInOut),
                             ],
                           );
                         }),
@@ -568,26 +405,12 @@ class _HomeContentState extends State<_HomeContent> {
                         const Icon(Icons.chevron_right, color: Colors.white70, size: 20),
                       ],
                     ),
-                    // 顶部微弱高光
                     Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 24,
+                      top: 0, left: 0, right: 0, height: 24,
                       child: Container(
                         decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(24),
-                            topRight: Radius.circular(24),
-                          ),
-                          gradient: LinearGradient(
-                            colors: [
-                              Color.fromRGBO(255, 255, 255, 0.05),
-                              Color.fromRGBO(255, 255, 255, 0.0),
-                            ],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
+                          borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+                          gradient: LinearGradient(colors: [Color.fromRGBO(255, 255, 255, 0.05), Color.fromRGBO(255, 255, 255, 0.0)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
                         ),
                       ),
                     ),
@@ -602,76 +425,34 @@ class _HomeContentState extends State<_HomeContent> {
   }
 
   Widget _buildWeatherIcon(String weatherText) {
-    IconData icon;
-    Color color;
     switch (weatherText.toLowerCase()) {
-      case '晴':
-        icon = Icons.wb_sunny;
-        color = Colors.yellow;
-        break;
-      case '多云':
-      case '阴':
-        icon = Icons.cloud;
-        color = Colors.grey;
-        break;
-      case '雨':
-      case '小雨':
-      case '中雨':
-      case '大雨':
-        icon = Icons.water_drop;
-        color = Colors.lightBlue;
-        break;
-      case '雪':
-      case '小雪':
-      case '中雪':
-        icon = Icons.ac_unit;
-        color = Colors.white;
-        break;
-      case '雷':
-        icon = Icons.flash_on;
-        color = Colors.amber;
-        break;
-      default:
-        icon = Icons.cloud;
-        color = Colors.grey;
+      case '晴': return const Icon(Icons.wb_sunny, color: Colors.yellow, size: 20);
+      case '多云': case '阴': return const Icon(Icons.cloud, color: Colors.grey, size: 20);
+      case '雨': case '小雨': case '中雨': case '大雨': return const Icon(Icons.water_drop, color: Colors.lightBlue, size: 20);
+      case '雪': case '小雪': case '中雪': return const Icon(Icons.ac_unit, color: Colors.white, size: 20);
+      case '雷': return const Icon(Icons.flash_on, color: Colors.amber, size: 20);
+      default: return const Icon(Icons.cloud, color: Colors.grey, size: 20);
     }
-    return Icon(icon, color: color, size: 20);
   }
 
-  // =========================================================================
-  // 健康数据概览 - 模板项目卡片风格
-  // =========================================================================
   Widget _buildHealthOverview(Map<String, dynamic> todayData, BuildContext context) {
     final weightController = Get.find<WeightController>();
     final weight = weightController.currentWeight;
     final bmi = weightController.currentBmi;
     final bmiCategory = weightController.bmiCategory;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppColors.spacingLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 标题区域
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppColors.spacingSm),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryLight],
-                  ),
-                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
-                ),
-                child: const Icon(Icons.favorite, color: Colors.white, size: 18),
-              ),
+              Container(padding: const EdgeInsets.all(AppColors.spacingSm), decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryLight]), borderRadius: BorderRadius.all(Radius.circular(AppColors.radiusMd))), child: const Icon(Icons.favorite, color: Colors.white, size: 18)),
               const SizedBox(width: AppColors.spacingSm),
               Text('今日健康数据', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
             ],
           ),
           const SizedBox(height: AppColors.spacingLg),
-
-          // 四宫格卡片 - 白色背景、16px圆角、轻柔阴影、主色进度条、错落淡入动画
           _buildDataGrid(todayData, weight, bmi, bmiCategory),
         ],
       ),
@@ -681,108 +462,37 @@ class _HomeContentState extends State<_HomeContent> {
   Widget _buildDataGrid(Map<String, dynamic> todayData, double weight, double? bmi, String bmiCategory) {
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(child: _GoalAchievementCard(
-              title: '步数',
-              value: '${todayData['steps']}',
-              goal: '${todayData['stepsGoal']}',
-              icon: Icons.directions_walk,
-              color: AppColors.nearlyBlue,
-              index: 0,
-              isDark: _isDark,
-              onTap: () => Get.toNamed('/steps'),
-            )),
-            const SizedBox(width: AppColors.spacingSm),
-            Expanded(child: _GoalAchievementCard(
-              title: '饮水',
-              value: '${todayData['water']}杯',
-              goal: '${todayData['waterGoal']}杯',
-              icon: Icons.water_drop,
-              color: AppColors.nearlyTeal,
-              index: 1,
-              isDark: _isDark,
-              onTap: () => Get.toNamed('/water'),
-            )),
-          ],
-        ),
+        Row(children: [
+          Expanded(child: _GoalAchievementCard(title: '步数', value: '${todayData['steps']}', goal: '${todayData['stepsGoal']}', icon: Icons.directions_walk, color: AppColors.nearlyBlue, index: 0, isDark: _isDark, onTap: () => Get.toNamed('/steps'))),
+          const SizedBox(width: AppColors.spacingSm),
+          Expanded(child: _GoalAchievementCard(title: '饮水', value: '${todayData['water']}杯', goal: '${todayData['waterGoal']}杯', icon: Icons.water_drop, color: AppColors.nearlyTeal, index: 1, isDark: _isDark, onTap: () => Get.toNamed('/water'))),
+        ]),
         const SizedBox(height: AppColors.spacingSm),
-        Row(
-          children: [
-            Expanded(child: _GoalAchievementCard(
-              title: '睡眠',
-              value: '${todayData['sleep']}h',
-              goal: '${todayData['sleepGoal']}h',
-              icon: Icons.bedtime,
-              color: AppColors.nearlyDarkBlue,
-              index: 2,
-              isDark: _isDark,
-              onTap: () => Get.toNamed('/sleep'),
-            )),
-            const SizedBox(width: AppColors.spacingSm),
-            Expanded(child: _GoalAchievementCard(
-              title: '心率',
-              value: ((todayData['heartRate'] as num?) ?? 0) > 0 ? '${todayData['heartRate']}' : '--',
-              goal: 'bpm',
-              icon: Icons.favorite,
-              color: Colors.red,
-              index: 3,
-              isDark: _isDark,
-              onTap: () => Get.toNamed('/heart'),
-            )),
-          ],
-        ),
+        Row(children: [
+          Expanded(child: _GoalAchievementCard(title: '睡眠', value: '${todayData['sleep']}h', goal: '${todayData['sleepGoal']}h', icon: Icons.bedtime, color: AppColors.nearlyDarkBlue, index: 2, isDark: _isDark, onTap: () => Get.toNamed('/sleep'))),
+          const SizedBox(width: AppColors.spacingSm),
+          Expanded(child: _GoalAchievementCard(title: '心率', value: ((todayData['heartRate'] as num?) ?? 0) > 0 ? '${todayData['heartRate']}' : '--', goal: 'bpm', icon: Icons.favorite, color: Colors.red, index: 3, isDark: _isDark, onTap: () => Get.toNamed('/heart'))),
+        ]),
         const SizedBox(height: AppColors.spacingSm),
-        Row(
-          children: [
-            Expanded(child: _GoalAchievementCard(
-              title: '体重',
-              value: weight > 0 ? weight.toStringAsFixed(1) : '--',
-              goal: 'kg',
-              icon: Icons.monitor_weight,
-              color: AppColors.darkGrey,
-              index: 4,
-              isDark: _isDark,
-              onTap: () => Get.toNamed('/weight'),
-            )),
-            const SizedBox(width: AppColors.spacingSm),
-            Expanded(child: _GoalAchievementCard(
-              title: 'BMI',
-              value: bmi != null ? bmi.toStringAsFixed(1) : '--',
-              goal: bmiCategory,
-              icon: Icons.assessment,
-              color: _getBmiColor(bmiCategory),
-              index: 5,
-              isDark: _isDark,
-            )),
-          ],
-        ),
+        Row(children: [
+          Expanded(child: _GoalAchievementCard(title: '体重', value: weight > 0 ? weight.toStringAsFixed(1) : '--', goal: 'kg', icon: Icons.monitor_weight, color: AppColors.darkGrey, index: 4, isDark: _isDark, onTap: () => Get.toNamed('/weight'))),
+          const SizedBox(width: AppColors.spacingSm),
+          Expanded(child: _GoalAchievementCard(title: 'BMI', value: bmi != null ? bmi.toStringAsFixed(1) : '--', goal: bmiCategory, icon: Icons.assessment, color: _getBmiColor(bmiCategory), index: 5, isDark: _isDark)),
+        ]),
       ],
     );
   }
 
-  
-
-  
-
   Color _getBmiColor(String category) {
     switch (category) {
-      case '偏瘦':
-        return AppColors.nearlyBlue;
-      case '正常':
-        return AppColors.primary;
-      case '偏胖':
-        return Colors.orange;
-      case '肥胖':
-        return Colors.red;
-      default:
-        return AppColors.grey;
+      case '偏瘦': return AppColors.nearlyBlue;
+      case '正常': return AppColors.primary;
+      case '偏胖': return Colors.orange;
+      case '肥胖': return Colors.red;
+      default: return AppColors.grey;
     }
   }
 
-  // =========================================================================
-  // 快捷操作 - 胶囊形按钮、浅色背景、图标文字水平排列
-  // =========================================================================
   Widget _buildQuickActions(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppColors.spacingLg),
@@ -791,14 +501,11 @@ class _HomeContentState extends State<_HomeContent> {
         children: [
           Text('快捷操作', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
           const SizedBox(height: AppColors.spacingLg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              _buildQuickActionButton(Icons.add_circle, '记录数据', AppColors.primary),
-              const SizedBox(width: AppColors.spacingLg),
-              _buildQuickActionButton(Icons.history, '历史记录', AppColors.nearlyBlue),
-            ],
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+            _buildQuickActionButton(Icons.add_circle, '记录数据', AppColors.primary),
+            const SizedBox(width: AppColors.spacingLg),
+            _buildQuickActionButton(Icons.history, '历史记录', AppColors.nearlyBlue),
+          ]),
         ],
       ),
     );
@@ -808,113 +515,46 @@ class _HomeContentState extends State<_HomeContent> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          _showComingSoon(label);
-        },
+        onTap: () { HapticFeedback.lightImpact(); _showComingSoon(label); },
         borderRadius: BorderRadius.circular(AppColors.radiusXxl),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppColors.radiusXxl),
-            border: Border.all(color: color.withValues(alpha: 0.3)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(width: AppColors.spacingSm),
-              Text(label, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600)),
-            ],
-          ),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppColors.radiusXxl), border: Border.all(color: color.withValues(alpha: 0.3))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(width: AppColors.spacingSm),
+            Text(label, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600)),
+          ]),
         ),
       ),
     );
   }
 
-  
-
-  
-
-  // =========================================================================
-  // 健康小贴士
-  // =========================================================================
   Widget _buildHealthTips(BuildContext context) {
     final tipColors = [AppColors.nearlyBlue, AppColors.nearlyDarkBlue, AppColors.primary, Colors.orange];
     final tipIcons = [Icons.water_drop, Icons.nightlight, Icons.directions_walk, Icons.access_time];
-
     return Padding(
       padding: const EdgeInsets.all(AppColors.spacingLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppColors.spacingSm),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFB300), Color(0xFFFFCA28)],
-                  ),
-                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
-                ),
-                child: const Icon(Icons.lightbulb, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: AppColors.spacingSm),
-              Text('健康小贴士', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
-            ],
-          ),
+          Row(children: [
+            Container(padding: const EdgeInsets.all(AppColors.spacingSm), decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFFFB300), Color(0xFFFFCA28)]), borderRadius: BorderRadius.all(Radius.circular(AppColors.radiusMd))), child: const Icon(Icons.lightbulb, color: Colors.white, size: 18)),
+            const SizedBox(width: AppColors.spacingSm),
+            Text('健康小贴士', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _textPrimary)),
+          ]),
           const SizedBox(height: AppColors.spacingLg),
-          // 白色卡片 + 轻柔阴影
           Container(
-decoration: BoxDecoration(
-            color: _cardColor,
-            borderRadius: BorderRadius.circular(AppColors.radiusLg),
-            boxShadow: AppColors.getCardShadow(_isDark ? Brightness.dark : Brightness.light),
-            ),
+            decoration: BoxDecoration(color: _cardColor, borderRadius: BorderRadius.circular(AppColors.radiusLg), boxShadow: AppColors.getCardShadow(_isDark ? Brightness.dark : Brightness.light)),
             child: Column(
               children: _tips.asMap().entries.map((entry) {
                 final index = entry.key;
-                final tip = entry.value;
                 final color = tipColors[index % tipColors.length];
                 final icon = tipIcons[index % tipIcons.length];
-
-                return Column(
-                  children: [
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                        },
-                        borderRadius: BorderRadius.circular(AppColors.radiusLg),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppColors.spacingLg),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(AppColors.spacingSm),
-                                decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
-                                ),
-                                child: Icon(icon, color: color, size: 16),
-                              ),
-                              const SizedBox(width: AppColors.spacingSm + 4),
-                              Expanded(
-                                child: Text(tip, style: TextStyle(fontSize: 14, color: _textSecondary, height: 1.5)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (index < _tips.length - 1)
-                      Divider(height: 1, color: _isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1), indent: AppColors.spacingLg, endIndent: AppColors.spacingLg),
-                  ],
-                );
+                return Column(children: [
+                  Material(color: Colors.transparent, child: InkWell(onTap: () => HapticFeedback.lightImpact(), borderRadius: BorderRadius.circular(AppColors.radiusLg), child: Padding(padding: const EdgeInsets.all(AppColors.spacingLg), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(padding: const EdgeInsets.all(AppColors.spacingSm), decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(AppColors.radiusMd)), child: Icon(icon, color: color, size: 16)), const SizedBox(width: AppColors.spacingSm + 4), Expanded(child: Text(entry.value, style: TextStyle(fontSize: 14, color: _textSecondary, height: 1.5)))])))),
+                  if (index < _tips.length - 1) Divider(height: 1, color: _isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1), indent: AppColors.spacingLg, endIndent: AppColors.spacingLg),
+                ]);
               }).toList(),
             ),
           ),
@@ -923,17 +563,10 @@ decoration: BoxDecoration(
     );
   }
 
-  // =========================================================================
-  // 辅助方法
-  // =========================================================================
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 6) return '凌晨好';
-    if (hour < 9) return '早上好';
-    if (hour < 12) return '上午好';
-    if (hour < 14) return '中午好';
-    if (hour < 18) return '下午好';
-    if (hour < 22) return '晚上好';
+    if (hour < 6) return '凌晨好'; if (hour < 9) return '早上好'; if (hour < 12) return '上午好';
+    if (hour < 14) return '中午好'; if (hour < 18) return '下午好'; if (hour < 22) return '晚上好';
     return '夜深了';
   }
 
@@ -949,413 +582,129 @@ decoration: BoxDecoration(
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (bctx) => Container(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: const Text('个人资料'),
-              onTap: () {
-                Navigator.pop(bctx);
-                Get.to(() => const ProfileDetailPage());
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings_outlined),
-              title: const Text('设置'),
-              onTap: () => Navigator.pop(bctx),
-            ),
-            ListTile(
-              leading: const Icon(Icons.help_outline),
-              title: const Text('帮助与反馈'),
-              onTap: () => Navigator.pop(bctx),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text('退出登录', style: TextStyle(color: Colors.red)),
-              onTap: () => _logout(bctx),
-            ),
-          ],
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const Icon(Icons.person_outline), title: const Text('个人资料'), onTap: () { Navigator.pop(bctx); Get.to(() => const ProfileDetailPage()); }),
+          ListTile(leading: const Icon(Icons.settings_outlined), title: const Text('设置'), onTap: () => Navigator.pop(bctx)),
+          ListTile(leading: const Icon(Icons.help_outline), title: const Text('帮助与反馈'), onTap: () => Navigator.pop(bctx)),
+          const Divider(),
+          ListTile(leading: const Icon(Icons.logout, color: Colors.red), title: const Text('退出登录', style: TextStyle(color: Colors.red)), onTap: () => _logout(bctx)),
+        ]),
       ),
     );
   }
 
-  void _logout(BuildContext ctx) {
-    Navigator.pop(ctx);
-    Get.offAllNamed('/login');
-  }
-
-  void _showInviteDialog(BuildContext ctx) {
-    showModalBottomSheet(
-      context: ctx,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (bctx) => _InviteBottomSheet(),
-    );
-  }
-
-  void _showComingSoon(String feature) {
-    Get.snackbar('提示', '$feature 功能即将上线', snackPosition: SnackPosition.BOTTOM, backgroundColor: _isDark ? Colors.white : Colors.black87, colorText: _isDark ? Colors.black : Colors.white, margin: const EdgeInsets.all(16));
-  }
+  void _logout(BuildContext ctx) { Navigator.pop(ctx); Get.offAllNamed('/login'); }
+  void _showInviteDialog(BuildContext ctx) { showModalBottomSheet(context: ctx, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (bctx) => _InviteBottomSheet()); }
+  void _showComingSoon(String feature) { Get.snackbar('提示', '$feature 功能即将上线', snackPosition: SnackPosition.BOTTOM, backgroundColor: _isDark ? Colors.white : Colors.black87, colorText: _isDark ? Colors.black : Colors.white, margin: const EdgeInsets.all(16)); }
 }
 
-/// ============================================================================
-/// 目标达成反馈卡片
-/// ============================================================================
 class _GoalAchievementCard extends StatefulWidget {
-  final String title;
-  final String value;
-  final String goal;
-  final IconData icon;
-  final Color color;
-  final int index;
-  final bool isDark;
-  final VoidCallback? onTap;
-
-  const _GoalAchievementCard({
-    required this.title,
-    required this.value,
-    required this.goal,
-    required this.icon,
-    required this.color,
-    required this.index,
-    required this.isDark,
-    this.onTap,
-  });
-
-  @override
-  State<_GoalAchievementCard> createState() => __GoalAchievementCardState();
+  final String title; final String value; final String goal; final IconData icon; final Color color; final int index; final bool isDark; final VoidCallback? onTap;
+  const _GoalAchievementCard({required this.title, required this.value, required this.goal, required this.icon, required this.color, required this.index, required this.isDark, this.onTap});
+  @override State<_GoalAchievementCard> createState() => __GoalAchievementCardState();
 }
 
-class __GoalAchievementCardState extends State<_GoalAchievementCard>
-    with SingleTickerProviderStateMixin {
+class __GoalAchievementCardState extends State<_GoalAchievementCard> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _shadowIntensity;
-  late Animation<double> _emojiOpacity;
-  late Animation<double> _emojiOffsetY;
-
+  late Animation<double> _scaleAnimation, _shadowIntensity, _emojiOpacity, _emojiOffsetY;
   double? _previousProgress;
   bool _animationPlayed = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-
-    // 缩放动画：1.0 → 1.03 → 1.0，曲线 easeOutBack
-    _scaleAnimation = TweenSequence<double>(
-      <TweenSequenceItem<double>>[
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 1.0, end: 1.03)
-              .chain(CurveTween(curve: Curves.easeOutBack)),
-          weight: 50,
-        ),
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 1.03, end: 1.0)
-              .chain(CurveTween(curve: Curves.easeInOut)),
-          weight: 50,
-        ),
-      ],
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
-      ),
-    );
-
-    // 阴影强度：0 → 1 → 0，持续600ms
-    _shadowIntensity = TweenSequence<double>(
-      <TweenSequenceItem<double>>[
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0)
-              .chain(CurveTween(curve: Curves.easeOut)),
-          weight: 30,
-        ),
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 1.0, end: 0.0)
-              .chain(CurveTween(curve: Curves.easeIn)),
-          weight: 70,
-        ),
-      ],
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.6),
-      ),
-    );
-
-    // 表情透明度：0 → 1 → 0，延迟200ms开始，持续800ms
-    _emojiOpacity = TweenSequence<double>(
-      <TweenSequenceItem<double>>[
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0)
-              .chain(CurveTween(curve: Curves.easeOut)),
-          weight: 25,
-        ),
-        TweenSequenceItem<double>(
-          tween: Tween<double>(begin: 1.0, end: 0.0)
-              .chain(CurveTween(curve: Curves.easeIn)),
-          weight: 75,
-        ),
-      ],
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.2, 1.0),
-      ),
-    );
-
-    // 表情Y轴偏移：0 → -40，缓动曲线
-    _emojiOffsetY = Tween<double>(begin: 0.0, end: -40.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.2, 1.0, curve: Curves.easeOut),
-      ),
-    );
-
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        _animationPlayed = true;
-      }
-    });
+    _controller = AnimationController(duration: const Duration(milliseconds: 1000), vsync: this);
+    _scaleAnimation = TweenSequence<double>([TweenSequenceItem<double>(tween: Tween<double>(begin: 1.0, end: 1.03).chain(CurveTween(curve: Curves.easeOutBack)), weight: 50), TweenSequenceItem<double>(tween: Tween<double>(begin: 1.03, end: 1.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 50)]).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack)));
+    _shadowIntensity = TweenSequence<double>([TweenSequenceItem<double>(tween: Tween<double>(begin: 0.0, end: 1.0).chain(CurveTween(curve: Curves.easeOut)), weight: 30), TweenSequenceItem<double>(tween: Tween<double>(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 70)]).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6)));
+    _emojiOpacity = TweenSequence<double>([TweenSequenceItem<double>(tween: Tween<double>(begin: 0.0, end: 1.0).chain(CurveTween(curve: Curves.easeOut)), weight: 25), TweenSequenceItem<double>(tween: Tween<double>(begin: 1.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 75)]).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.2, 1.0)));
+    _emojiOffsetY = Tween<double>(begin: 0.0, end: -40.0).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.2, 1.0, curve: Curves.easeOut)));
+    _controller.addStatusListener((status) { if (status == AnimationStatus.completed) _animationPlayed = true; });
   }
 
   @override
   void didUpdateWidget(_GoalAchievementCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     final double newProgress = _calculateProgress();
-    if (_previousProgress != null &&
-        _previousProgress! < 1.0 &&
-        newProgress >= 1.0 &&
-        !_animationPlayed) {
-      _controller.reset();
-      _controller.forward();
-    }
+    if (_previousProgress != null && _previousProgress! < 1.0 && newProgress >= 1.0 && !_animationPlayed) { _controller.reset(); _controller.forward(); }
     _previousProgress = newProgress;
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  @override void dispose() { _controller.dispose(); super.dispose(); }
 
   double _calculateProgress() {
-    if (widget.title == '心率') {
-      return 0.7;
-    }
+    if (widget.title == '心率') return 0.7;
     final int valueNum = int.tryParse(widget.value.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
     final int goalNum = int.tryParse(widget.goal.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
     return (valueNum / goalNum).clamp(0.0, 1.0);
-  }
-
-  Color _getCardColor() {
-    return widget.isDark ? AppColors.cardDark : AppColors.cardLight;
-  }
-
-  Color _getTextMuted() {
-    return widget.isDark ? AppColors.lightTextDark : AppColors.lightText;
-  }
-
-  Color _getTextSecondary() {
-    return widget.isDark ? AppColors.lightTextDark : AppColors.lightText;
   }
 
   @override
   Widget build(BuildContext context) {
     final double progress = _calculateProgress();
     _previousProgress ??= progress;
-
-    final Color cardColor = _getCardColor();
-    final Color textMuted = _getTextMuted();
-    final Color textSecondary = _getTextSecondary();
-
-    // 绿色发光阴影
-    final List<BoxShadow> baseShadows =
-        AppColors.getCardShadow(widget.isDark ? Brightness.dark : Brightness.light);
-    final BoxShadow greenGlow = BoxShadow(
-      color: AppColors.primary.withValues(alpha: _shadowIntensity.value * 0.6),
-      blurRadius: 20 + _shadowIntensity.value * 10,
-      spreadRadius: 2,
-    );
-
+    final List<BoxShadow> baseShadows = AppColors.getCardShadow(widget.isDark ? Brightness.dark : Brightness.light);
+    final BoxShadow greenGlow = BoxShadow(color: AppColors.primary.withValues(alpha: _shadowIntensity.value * 0.6), blurRadius: 20 + _shadowIntensity.value * 10, spreadRadius: 2);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
         return Transform.scale(
           scale: _scaleAnimation.value,
-          child: Stack(
-            children: [
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onTap != null ? () {
-                    HapticFeedback.lightImpact();
-                    widget.onTap!();
-                  } : null,
-                  borderRadius: BorderRadius.circular(AppColors.radiusLg),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(AppColors.radiusLg),
-                      boxShadow: [...baseShadows, greenGlow],
-                    ),
-                    padding: const EdgeInsets.all(AppColors.spacingLg),
-                    child: Stack(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // 圆形图标背景
-                            Container(
-                              padding: const EdgeInsets.all(AppColors.spacingSm + 2),
-                              decoration: BoxDecoration(
-                                color: widget.color.withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(widget.icon, color: widget.color, size: 20),
-                            ),
-                            const SizedBox(height: AppColors.spacingSm + 4),
-                            Text(widget.title,
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    color: textMuted,
-                                    fontWeight: FontWeight.w600)),
-                            const SizedBox(height: AppColors.spacingXs),
-                            Text(widget.value,
-                                style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    color: widget.color)),
-                            const SizedBox(height: AppColors.spacingXs),
-                            Text('目标: ${widget.goal}',
-                                style: TextStyle(fontSize: 12, color: textSecondary)),
-                            const SizedBox(height: AppColors.spacingSm),
-                            // 流光光脉进度条
-                            _buildGradientProgressBar(progress, widget.color),
-                          ],
-                        ),
-                        // 进度条右侧的对勾图标（当进度 >= 1.0 时显示）
-                        if (progress >= 1.0)
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Icon(
-                              Icons.check_circle,
-                              color: AppColors.primary,
-                              size: 16,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+          child: Stack(children: [
+            Material(color: Colors.transparent, child: InkWell(
+              onTap: widget.onTap != null ? () { HapticFeedback.lightImpact(); widget.onTap!(); } : null,
+              borderRadius: BorderRadius.circular(AppColors.radiusLg),
+              child: Container(
+                decoration: BoxDecoration(color: widget.isDark ? AppColors.cardDark : AppColors.cardLight, borderRadius: BorderRadius.circular(AppColors.radiusLg), boxShadow: [...baseShadows, greenGlow]),
+                padding: const EdgeInsets.all(AppColors.spacingLg),
+                child: Stack(children: [
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(padding: const EdgeInsets.all(AppColors.spacingSm + 2), decoration: BoxDecoration(color: widget.color.withValues(alpha: 0.15), shape: BoxShape.circle), child: Icon(widget.icon, color: widget.color, size: 20)),
+                    const SizedBox(height: AppColors.spacingSm + 4),
+                    Text(widget.title, style: TextStyle(fontSize: 14, color: widget.isDark ? AppColors.lightTextDark : AppColors.lightText, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: AppColors.spacingXs),
+                    Text(widget.value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: widget.color)),
+                    const SizedBox(height: AppColors.spacingXs),
+                    Text('目标: ${widget.goal}', style: TextStyle(fontSize: 12, color: widget.isDark ? AppColors.lightTextDark : AppColors.lightText)),
+                    const SizedBox(height: AppColors.spacingSm),
+                    _buildGradientProgressBar(progress),
+                  ]),
+                  if (progress >= 1.0) const Positioned(right: 0, bottom: 0, child: Icon(Icons.check_circle, color: AppColors.primary, size: 16)),
+                ]),
               ),
-              // 飘起的✨表情
-              if (_emojiOpacity.value > 0)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 20 + _emojiOffsetY.value,
-                  child: Opacity(
-                    opacity: _emojiOpacity.value,
-                    child: const Text(
-                      '✨',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+            )),
+            if (_emojiOpacity.value > 0) Positioned(left: 0, right: 0, bottom: 20 + _emojiOffsetY.value, child: Opacity(opacity: _emojiOpacity.value, child: const Text('✨', textAlign: TextAlign.center, style: TextStyle(fontSize: 20)))),
+          ]),
         );
       },
     ).animate().fadeIn(delay: Duration(milliseconds: 100 * widget.index), duration: const Duration(milliseconds: 600)).slideY(begin: 0.2, end: 0, delay: Duration(milliseconds: 100 * widget.index), duration: const Duration(milliseconds: 600), curve: Curves.fastOutSlowIn);
   }
 
-  Widget _buildGradientProgressBar(double progress, Color color) {
-    // 暖绿渐进：从 #4CAF50 到 #81C784
-    final gradient = LinearGradient(
-      colors: [AppColors.primaryGradientStart, AppColors.primaryGradientEnd],
-    );
-    
-    final backgroundColor = widget.isDark ? Colors.white12 : Colors.grey.shade200;
-    
-    return SizedBox(
-      height: 4,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppColors.radiusSm),
-        child: Stack(
-          children: [
-            // 背景条
-            Container(
-              color: backgroundColor,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-            // 前景渐变条（宽度根据进度比例）
-            FractionallySizedBox(
-              widthFactor: progress.clamp(0.0, 1.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: gradient,
-                ),
-              ).animate(
-                onPlay: (controller) => controller.repeat(),
-              ).shimmer(
-                duration: const Duration(milliseconds: 1500),
-                angle: 0,
-                size: 0.3,
-                color: Colors.white.withAlpha(100),
-              ),
-            ),
-            // 100% 完成时的闪烁效果
-            if (progress >= 1.0)
-              Container(
-                color: AppColors.primary.withAlpha(100),
-              ).animate(
-                onPlay: (controller) => controller,
-              ),
-          ],
-        ),
-      ),
-    );
+  Widget _buildGradientProgressBar(double progress) {
+    final gradient = const LinearGradient(colors: [AppColors.primaryGradientStart, AppColors.primaryGradientEnd]);
+    return SizedBox(height: 4, child: ClipRRect(borderRadius: BorderRadius.circular(AppColors.radiusSm), child: Stack(children: [
+      Container(color: widget.isDark ? Colors.white12 : Colors.grey.shade200, width: double.infinity),
+      FractionallySizedBox(widthFactor: progress.clamp(0.0, 1.0), child: Container(decoration: BoxDecoration(gradient: gradient)).animate(onPlay: (controller) => controller.repeat()).shimmer(duration: const Duration(milliseconds: 1500), angle: 0, size: 0.3, color: Colors.white.withAlpha(100))),
+      if (progress >= 1.0) Container(color: AppColors.primary.withAlpha(100)),
+    ])));
   }
 }
 
-/// ============================================================================
-/// 邀请码底部弹窗
-/// ============================================================================
 class _InviteBottomSheet extends StatefulWidget {
-  @override
-  State<_InviteBottomSheet> createState() => _InviteBottomSheetState();
+  @override State<_InviteBottomSheet> createState() => _InviteBottomSheetState();
 }
 
 class _InviteBottomSheetState extends State<_InviteBottomSheet> {
   String? _inviteCode;
   bool _isLoading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadInviteCode();
-  }
+  @override void initState() { super.initState(); _loadInviteCode(); }
 
   Future<void> _loadInviteCode() async {
     final userId = AuthService.instance.userId;
     if (userId == null) return;
     setState(() => _isLoading = true);
     final code = await InviteService.instance.getInviteCode(userId);
-    setState(() {
-      _inviteCode = code;
-      _isLoading = false;
-    });
+    setState(() { _inviteCode = code; _isLoading = false; });
   }
 
   Future<void> _generateInviteCode() async {
@@ -1364,120 +713,61 @@ class _InviteBottomSheetState extends State<_InviteBottomSheet> {
     setState(() => _isLoading = true);
     final code = InviteService.instance.generateInviteCode(userId);
     await InviteService.instance.saveInviteCode(userId, code);
-    setState(() {
-      _inviteCode = code;
-      _isLoading = false;
-    });
+    setState(() { _inviteCode = code; _isLoading = false; });
   }
 
   void _copyInviteCode() {
-    if (_inviteCode != null) {
-      Clipboard.setData(ClipboardData(text: _inviteCode!));
-      Get.snackbar('复制成功', '邀请码已复制到剪贴板', snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.primary.withValues(alpha: 0.9), colorText: Colors.white, margin: const EdgeInsets.all(16), duration: const Duration(seconds: 2));
-    }
+    if (_inviteCode != null) { Clipboard.setData(ClipboardData(text: _inviteCode!)); Get.snackbar('复制成功', '邀请码已复制到剪贴板', snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.primary.withValues(alpha: 0.9), colorText: Colors.white, margin: const EdgeInsets.all(16), duration: const Duration(seconds: 2)); }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-
     return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : AppColors.cardLight,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      decoration: BoxDecoration(color: isDark ? AppColors.cardDark : AppColors.cardLight, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
       padding: EdgeInsets.only(left: 20, right: 20, top: 20, bottom: MediaQuery.of(context).viewInsets.bottom + 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: Colors.orange.shade50, shape: BoxShape.circle),
-                child: Icon(Icons.card_giftcard, color: Colors.orange.shade400, size: 28),
-              ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 20),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.orange.shade50, shape: BoxShape.circle), child: Icon(Icons.card_giftcard, color: Colors.orange.shade400, size: 28)),
+          const SizedBox(width: 12),
+          Text('邀请好友', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? AppColors.nearlyWhite : AppColors.darkerText)),
+        ]),
+        const SizedBox(height: 8),
+        Text('每成功邀请1位好友注册，双方各获得健康积分奖励', style: TextStyle(color: isDark ? AppColors.lightTextDark : AppColors.lightText, fontSize: 14)),
+        const SizedBox(height: 24),
+        if (_isLoading) LoadingIndicator()
+        else if (_inviteCode != null) ...[
+          Container(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.orange.shade100, Colors.orange.shade50]), borderRadius: BorderRadius.circular(AppColors.radiusLg)), child: Column(children: [
+            Text('您的邀请码', style: TextStyle(color: Colors.orange.shade700, fontSize: 14)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(_inviteCode!, style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.orange.shade800, letterSpacing: 4)),
               const SizedBox(width: 12),
-              Text('邀请好友', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? AppColors.nearlyWhite : AppColors.darkerText)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text('每成功邀请1位好友注册，双方各获得健康积分奖励', style: TextStyle(color: isDark ? AppColors.lightTextDark : AppColors.lightText, fontSize: 14)),
-          const SizedBox(height: 24),
-          if (_isLoading)
-            LoadingIndicator()
-          else if (_inviteCode != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.orange.shade100, Colors.orange.shade50]),
-                borderRadius: BorderRadius.circular(AppColors.radiusLg),
-              ),
-              child: Column(
-                children: [
-                  Text('您的邀请码', style: TextStyle(color: Colors.orange.shade700, fontSize: 14)),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_inviteCode!, style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.orange.shade800, letterSpacing: 4)),
-                      const SizedBox(width: 12),
-                      IconButton(onPressed: _copyInviteCode, icon: Icon(Icons.copy, color: Colors.orange.shade700)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text('分享给好友，好友注册时输入此码', style: TextStyle(color: Colors.orange.shade600, fontSize: 12)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.person_add),
-              label: const Text('我没有邀请码'),
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
-            ),
-          ] else ...[
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white10 : Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(AppColors.radiusLg),
-                border: Border.all(color: isDark ? Colors.white24 : Colors.grey.shade200),
-              ),
-              child: Column(
-                children: [
-                  Icon(Icons.qr_code, size: 48, color: Colors.grey.shade400),
-                  const SizedBox(height: 12),
-                  Text('您还没有生成邀请码', style: TextStyle(color: isDark ? AppColors.lightTextDark : AppColors.lightText)),
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: _generateInviteCode,
-                    icon: const Icon(Icons.add),
-                    label: const Text('生成邀请码'),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)),
-                  ),
-                ],
-              ),
-            ),
-          ],
+              IconButton(onPressed: _copyInviteCode, icon: Icon(Icons.copy, color: Colors.orange.shade700)),
+            ]),
+            const SizedBox(height: 8),
+            Text('分享给好友，好友注册时输入此码', style: TextStyle(color: Colors.orange.shade600, fontSize: 12)),
+          ])),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(AppColors.radiusMd)),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline, color: Colors.blue.shade400, size: 20),
-                const SizedBox(width: 8),
-                Expanded(child: Text('每个邀请码最多可使用3次，被邀请人注册成功后，邀请人将获得奖励。', style: TextStyle(color: Colors.blue.shade700, fontSize: 12))),
-              ],
-            ),
-          ),
+          OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.person_add), label: const Text('我没有邀请码'), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12))),
+        ] else ...[
+          Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: isDark ? Colors.white10 : Colors.grey.shade50, borderRadius: BorderRadius.circular(AppColors.radiusLg), border: Border.all(color: isDark ? Colors.white24 : Colors.grey.shade200)), child: Column(children: [
+            Icon(Icons.qr_code, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text('您还没有生成邀请码', style: TextStyle(color: isDark ? AppColors.lightTextDark : AppColors.lightText)),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(onPressed: _generateInviteCode, icon: const Icon(Icons.add), label: const Text('生成邀请码'), style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12))),
+          ])),
         ],
-      ),
+        const SizedBox(height: 16),
+        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(AppColors.radiusMd)), child: Row(children: [
+          Icon(Icons.info_outline, color: Colors.blue.shade400, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text('每个邀请码最多可使用3次，被邀请人注册成功后，邀请人将获得奖励。', style: TextStyle(color: Colors.blue.shade700, fontSize: 12))),
+        ])),
+      ]),
     );
   }
 }
