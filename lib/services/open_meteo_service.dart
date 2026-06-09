@@ -10,7 +10,7 @@ class OpenMeteoService {
   OpenMeteoService._internal();
 
   /// API 基础地址
-  static const String _baseUrl = 'https://api.open-meteo.com/v1/forecast';
+  static const String _baseUrl = 'https://fmdhjgnyilcoaifcbabh.supabase.co/functions/v1/weather-proxy';
   
   /// 地理编码 API 地址（正向搜索）
   static const String _geocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -42,9 +42,14 @@ class OpenMeteoService {
       },
     );
 
+    http.Response response;
     try {
-      final response = await http.get(uri);
+      response = await http.get(uri).timeout(const Duration(seconds: 10));
+    } on http.ClientException {
+      response = await http.get(uri).timeout(const Duration(seconds: 10));
+    }
 
+    try {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
@@ -181,9 +186,14 @@ class OpenMeteoService {
       },
     );
 
+    http.Response response;
     try {
-      final response = await http.get(uri);
+      response = await http.get(uri).timeout(const Duration(seconds: 10));
+    } on http.ClientException {
+      response = await http.get(uri).timeout(const Duration(seconds: 10));
+    }
 
+    try {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
@@ -230,11 +240,18 @@ class OpenMeteoService {
       },
     );
 
+    http.Response response;
     try {
-      final response = await http.get(uri, headers: {
+      response = await http.get(uri, headers: {
         'User-Agent': 'HuangjingHealthApp/1.0',
-      });
+      }).timeout(const Duration(seconds: 10));
+    } on http.ClientException {
+      response = await http.get(uri, headers: {
+        'User-Agent': 'HuangjingHealthApp/1.0',
+      }).timeout(const Duration(seconds: 10));
+    }
 
+    try {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final address = data['address'] ?? {};

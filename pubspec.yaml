@@ -67,6 +67,10 @@ dependencies:
   flutter_animate: ^4.5.0
   liquid_glass_ui: ^0.4.0
   google_fonts: ^6.1.0
+  screenshot: ^3.0.0
+  image_gallery_saver_plus: ^5.0.0
+  path_provider: ^2.1.5
+  share_plus: ^13.1.0
 
 dev_dependencies:
   flutter_test:
@@ -85,14 +89,11 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
 
-  # Assets
   assets:
     - .env
+    - assets/images/health_report_bg.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

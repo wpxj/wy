@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../controllers/health_controller.dart';
+import '../../services/health_data_hub.dart';
 
-/// 步数记录页 - 使用 huangjing-rules 设计规范
 class StepsPage extends StatelessWidget {
   const StepsPage({super.key});
 
-  // huangjing-rules 颜色系统
   Color get _primaryColor => const Color(0xFF4CAF50);
   Color get _cardColor => const Color(0xFFFFFFFF);
   Color get _darkCardColor => const Color(0xFF1A2E1F);
@@ -21,17 +20,12 @@ class StepsPage extends StatelessWidget {
     '保持正确的步行姿势可以保护膝盖',
   ];
 
-  // 模拟历史记录
   List<Map<String, dynamic>> _getHistoryRecords(int currentSteps) {
     final now = DateTime.now();
     return List.generate(5, (i) {
       final date = now.subtract(Duration(days: i));
       final steps = (currentSteps * (0.7 + 0.3 * (i % 3))).toInt();
-      return {
-        'date': date,
-        'steps': steps,
-        'goal': 10000,
-      };
+      return {'date': date, 'steps': steps, 'goal': 10000};
     });
   }
 
@@ -95,26 +89,19 @@ class StepsPage extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
+        borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(24), bottomRight: Radius.circular(24)),
       ),
       child: Column(
         children: [
-          // 进度环 - 直径 120px，环宽 8px
           SizedBox(
-            width: 120,
-            height: 120,
+            width: 120, height: 120,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 SizedBox(
-                  width: 120,
-                  height: 120,
+                  width: 120, height: 120,
                   child: CircularProgressIndicator(
-                    value: progress.clamp(0.0, 1.0),
-                    strokeWidth: 8,
+                    value: progress.clamp(0.0, 1.0), strokeWidth: 8,
                     backgroundColor: isDark ? Colors.white12 : Colors.white24,
                     valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
@@ -124,36 +111,17 @@ class StepsPage extends StatelessWidget {
                   children: [
                     const Icon(Icons.directions_walk, color: Colors.white, size: 24),
                     const SizedBox(height: 4),
-                    Text(
-                      '$currentSteps',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '/ $stepsGoal',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12,
-                      ),
-                    ),
+                    Text('$currentSteps', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                    Text('/ $stepsGoal', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                   ],
                 ),
               ],
             ),
           ).animate().scale(delay: 100.ms, duration: 500.ms, curve: Curves.easeOut),
           const SizedBox(height: 16),
-          Text(
-            remaining > 0 ? '还需 $remaining 步达标' : '已达标!',
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500),
-          ),
+          Text(remaining > 0 ? '还需 $remaining 步达标' : '已达标!', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500)),
           const SizedBox(height: 4),
-          Text(
-            '目标: $stepsGoal 步',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
-          ),
+          Text('目标: $stepsGoal 步', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
         ],
       ),
     ).animate().fadeIn(duration: 400.ms);
@@ -165,25 +133,12 @@ class StepsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? _darkCardColor : _cardColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '快速调整',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
-          ),
+          Text('快速调整', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -210,47 +165,30 @@ class StepsPage extends StatelessWidget {
           color: isPlus ? _primaryColor : (isDark ? Colors.grey[800] : Colors.grey[200]),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isPlus ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        child: Text(label, style: TextStyle(color: isPlus ? Colors.white : (isDark ? Colors.white70 : Colors.black87), fontWeight: FontWeight.w500)),
       ),
     );
   }
 
   Widget _buildManualInputSection(BuildContext context, int currentSteps, HealthController controller, bool isDark) {
+    final TextEditingController _textController = TextEditingController();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? _darkCardColor : _cardColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '手动输入步数',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
-          ),
+          Text('手动输入步数', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: TextField(
+                  controller: _textController,
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                   decoration: InputDecoration(
@@ -258,34 +196,27 @@ class StepsPage extends StatelessWidget {
                     hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey),
                     filled: true,
                     fillColor: isDark ? Colors.grey[800] : Colors.grey[100],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   ),
-                  onSubmitted: (value) {
-                    final steps = int.tryParse(value);
-                    if (steps != null && steps >= 0) {
-                      controller.updateSteps(steps);
-                    }
-                  },
                 ),
               ),
               const SizedBox(width: 12),
               InkWell(
-                onTap: () {},
+                onTap: () async {
+                  final steps = int.tryParse(_textController.text);
+                  if (steps != null && steps >= 0) {
+                    controller.updateSteps(steps);
+                    try { await HealthDataHub.instance.syncFromController(force: true); } catch (_) {}
+                    Get.snackbar('保存成功', '步数记录已更新', snackPosition: SnackPosition.BOTTOM, backgroundColor: _primaryColor.withValues(alpha: 0.9), colorText: Colors.white, duration: const Duration(seconds: 2), margin: const EdgeInsets.all(16), borderRadius: 12);
+                    Get.offAllNamed('/home');
+                  }
+                },
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: _primaryColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    '保存',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-                  ),
+                  decoration: BoxDecoration(color: _primaryColor, borderRadius: BorderRadius.circular(12)),
+                  child: const Text('保存', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
                 ),
               ),
             ],
@@ -301,38 +232,16 @@ class StepsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? _darkCardColor : _cardColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(Icons.history, color: _primaryColor, size: 20),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '历史记录',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
-          ),
+          Row(children: [
+            Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: _primaryColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)), child: Icon(Icons.history, color: _primaryColor, size: 20)),
+            const SizedBox(width: 12),
+            Text('历史记录', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
+          ]),
           const SizedBox(height: 12),
           ...records.asMap().entries.map((entry) {
             final index = entry.key;
@@ -340,50 +249,18 @@ class StepsPage extends StatelessWidget {
             final date = record['date'] as DateTime;
             final steps = record['steps'] as int;
             final goal = record['goal'] as int;
-
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.grey[800] : Colors.grey[50],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${date.month}月${date.day}日 ${date.hour}:${date.minute.toString().padLeft(2, '0')}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark ? Colors.white60 : Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '$steps',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: steps >= goal ? _primaryColor : Colors.orange,
-                    ),
-                  ),
-                  Text(
-                    ' / $goal 步',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.white60 : Colors.grey,
-                    ),
-                  ),
-                ],
-              ),
-            ).animate(delay: Duration(milliseconds: 60 * index))
-                .fadeIn(duration: 300.ms)
-                .slideX(begin: 0.1, end: 0);
+              decoration: BoxDecoration(color: isDark ? Colors.grey[800] : Colors.grey[50], borderRadius: BorderRadius.circular(12)),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${date.month}月${date.day}日 ${date.hour}:${date.minute.toString().padLeft(2, '0')}', style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey[600])),
+                ])),
+                Text('$steps', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: steps >= goal ? _primaryColor : Colors.orange)),
+                Text(' / $goal 步', style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey)),
+              ]),
+            ).animate(delay: Duration(milliseconds: 60 * index)).fadeIn(duration: 300.ms).slideX(begin: 0.1, end: 0);
           }),
         ],
       ),
@@ -396,38 +273,16 @@ class StepsPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? _darkCardColor : _cardColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.lightbulb, color: Colors.amber),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '运动建议',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
-          ),
+          Row(children: [
+            Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.amber.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.lightbulb, color: Colors.amber)),
+            const SizedBox(width: 12),
+            Text('运动建议', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
+          ]),
           const SizedBox(height: 12),
           ..._tips.map((tip) => _buildTip(tip, isDark)),
         ],
@@ -438,62 +293,34 @@ class StepsPage extends StatelessWidget {
   Widget _buildTip(String text, bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: isDark ? Colors.white70 : const Color(0xFF666666),
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.check_circle, color: Colors.green, size: 18),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF666666), fontSize: 14))),
+      ]),
     );
   }
 
   Widget _buildBottomButton(int currentSteps, HealthController controller, bool isDark) {
     return Container(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 12,
-        bottom: 16,
-      ),
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 16),
       decoration: BoxDecoration(
         color: isDark ? _darkBgColor : _bgColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -4))],
       ),
       child: InkWell(
-        onTap: () => controller.updateSteps(currentSteps),
+        onTap: () async {
+          controller.updateSteps(currentSteps);
+          try { await HealthDataHub.instance.syncFromController(force: true); } catch (_) {}
+          Get.snackbar('保存成功', '步数记录已更新', snackPosition: SnackPosition.BOTTOM, backgroundColor: _primaryColor.withValues(alpha: 0.9), colorText: Colors.white, duration: const Duration(seconds: 2), margin: const EdgeInsets.all(16), borderRadius: 12);
+          Get.offAllNamed('/home');
+        },
         borderRadius: BorderRadius.circular(24),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: _primaryColor,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: const Text(
-            '保存记录',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          decoration: BoxDecoration(color: _primaryColor, borderRadius: BorderRadius.circular(24)),
+          child: const Text('保存记录', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
         ),
       ),
     ).animate().fadeIn(delay: 360.ms).slideY(begin: 0.2, end: 0);

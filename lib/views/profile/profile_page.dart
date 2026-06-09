@@ -124,17 +124,16 @@ class _ProfilePageState extends State<ProfilePage> with TickerProviderStateMixin
       backgroundColor: _isDark ? ProfileColors.backgroundDark : ProfileColors.backgroundLight,
       appBar: AppBar(
         title: const Text('个人中心'),
-        backgroundColor: Colors.transparent,
+        backgroundColor: _isDark ? ProfileColors.backgroundDark : ProfileColors.primary,
         elevation: 0,
         foregroundColor: _isDark ? Colors.white : Colors.black87,
       ),
-      extendBodyBehindAppBar: true,
       body: SingleChildScrollView(
         child: Column(
           children: [
             Obx(() => _buildHeaderAnimated(0)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 children: [
                   _buildGoalSectionAnimated(1),

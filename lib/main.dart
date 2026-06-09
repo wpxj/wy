@@ -7,7 +7,7 @@ import 'controllers/health_controller.dart';
 import 'controllers/weight_controller.dart';
 import 'controllers/weather_controller.dart';
 import 'services/settings_service.dart';
-import 'services/health_sync_service.dart';
+import 'services/health_data_hub.dart';
 import 'theme/app_theme.dart';
 import 'views/auth/login_page.dart';
 import 'views/home/home_page.dart';
@@ -77,9 +77,9 @@ class MyApp extends StatelessWidget {
 Future<void> _syncTodayHealthData() async {
   await Future.delayed(const Duration(seconds: 5));
   try {
-    final hasRecord = await HealthSyncService.instance.hasTodayRecord();
+    final hasRecord = await HealthDataHub.instance.hasTodayRecord();
     if (!hasRecord) {
-      await HealthSyncService.instance.smartSync();
+      await HealthDataHub.instance.syncFromController();
     }
   } catch (e) {
     debugPrint('[main] health sync error: $e');

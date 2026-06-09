@@ -379,31 +379,34 @@ class _WeatherPageState extends State<WeatherPage> {
                     ),
                   ],
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      hour['hour'] as String,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _isDark ? Colors.white70 : Colors.grey[600],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        hour['hour'] as String,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _isDark ? Colors.white70 : Colors.grey[600],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _getWeatherEmoji(hour['code'] as int),
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${hour['temp']}°',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: _isDark ? Colors.white : Colors.black87,
+                      const SizedBox(height: 4),
+                      Text(
+                        _getWeatherEmoji(hour['code'] as int),
+                        style: const TextStyle(fontSize: 24),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        '${hour['temp']}°',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: _isDark ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ).animate(delay: Duration(milliseconds: 60 * index))
                   .fadeIn(duration: 300.ms)
@@ -590,35 +593,38 @@ class _WeatherPageState extends State<WeatherPage> {
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: _primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: _primaryColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: _primaryColor, size: 22),
             ),
-            child: Icon(icon, color: _primaryColor, size: 22),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: _isDark ? Colors.white60 : Colors.grey[600],
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: _isDark ? Colors.white60 : Colors.grey[600],
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: _isDark ? Colors.white : Colors.black87,
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: _isDark ? Colors.white : Colors.black87,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

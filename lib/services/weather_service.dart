@@ -270,7 +270,7 @@ class WeatherService {
 
   WeatherService._();
 
-  static const String _baseUrl = 'https://api.open-meteo.com/v1';
+  static const String _baseUrl = 'https://fmdhjgnyilcoaifcbabh.supabase.co/functions/v1/weather-proxy';
   static const String _geoUrl = 'https://geocoding-api.open-meteo.com/v1';
 
   /// 获取当前位置天气
@@ -405,7 +405,7 @@ class WeatherService {
   }) async {
     try {
       final url = Uri.parse(
-        '$_baseUrl/forecast?latitude=$lat&longitude=$lon'
+        '$_baseUrl?latitude=$lat&longitude=$lon'
         '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
         '&hourly=temperature_2m,weather_code'
         '&daily=temperature_2m_max,temperature_2m_min,weather_code'

@@ -9,7 +9,7 @@ import '../../controllers/weight_controller.dart';
 import '../../controllers/weather_controller.dart';
 import '../../services/auth_service.dart';
 import '../../services/invite_service.dart';
-import '../../services/health_sync_service.dart';
+import '../../services/health_data_hub.dart';
 import '../profile/profile_page.dart';
 import '../profile/profile_detail_page.dart';
 import '../weather/weather_page.dart';
@@ -174,7 +174,7 @@ class _HomeContentState extends State<_HomeContent> {
             child: RefreshIndicator(
               onRefresh: () async {
                 await controller.refreshData();
-                try { await HealthSyncService.instance.smartSync(force: true); } catch (_) {}
+                try { await HealthDataHub.instance.syncFromController(force: true); } catch (_) {}
                 try { await WeightController.to.refreshData(); } catch (_) {}
                 if (mounted) {
                   setState(() => _dewDropVisible = true);
@@ -257,7 +257,7 @@ class _HomeContentState extends State<_HomeContent> {
       child: InkWell(
         onTap: () {
           HapticFeedback.lightImpact();
-          Navigator.push(context, MaterialPageRoute(builder: (_) => ReportPreviewPage(type: type)));
+          Navigator.push(context, MaterialPageRoute(builder: (_) => ReportPreviewPage(key: ValueKey('${type}_${DateTime.now().millisecondsSinceEpoch}'), type: type)));
         },
         borderRadius: BorderRadius.circular(AppColors.radiusXxl),
         child: Container(
