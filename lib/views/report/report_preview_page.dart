@@ -103,7 +103,12 @@ class _ReportPreviewPageState extends State<ReportPreviewPage> {
                       RepaintBoundary(
                         key: _repaintKey,
                         child: Container(
-                          color: const Color(0xFF0D2818),
+                          decoration: const BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage('assets/images/health_report_bg.png'),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                           padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
                           child: Column(
                             children: [

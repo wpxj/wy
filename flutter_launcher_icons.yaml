@@ -1,0 +1,6 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "E:/app/flutter_application_1/huangjing_health_v2/assets/images/app_icon.png"
+  adaptive_icon_background: "#0D2818"
+  adaptive_icon_foreground: "E:/app/flutter_application_1/huangjing_health_v2/assets/images/app_icon.png"
